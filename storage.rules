@@ -1,0 +1,26 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isPdfUpload() {
+      return request.resource.contentType == "application/pdf"
+        && request.resource.size < 15 * 1024 * 1024; // keep in sync with NEXT_PUBLIC_MAX_FILE_SIZE_MB
+    }
+
+    // User uploads: users/{uid}/jobs/{fileName}
+    match /users/{uid}/jobs/{fileName} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow write: if signedIn() && request.auth.uid == uid && isPdfUpload();
+      allow delete: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Deny everything else by default.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,75 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return signedIn() && request.auth.uid == userId;
+    }
+
+    // Users: only the owner can read/write their own profile.
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create: if isOwner(uid)
+        && request.resource.data.uid == uid
+        && request.resource.data.email is string
+        && request.resource.data.fullName is string;
+      allow update: if isOwner(uid)
+        && request.resource.data.uid == resource.data.uid;
+      allow delete: if false;
+    }
+
+    // App settings: public read, no client writes.
+    match /appSettings/{docId} {
+      allow read: if true;
+      allow write: if false; // admin only (Console / Admin SDK)
+    }
+
+    // Print jobs:
+    // - Owner can read their own jobs.
+    // - Owner can create a job ONLY in awaiting_payment state with no OTP.
+    // - Client updates are denied for payment/OTP/status fields.
+    // - Sensitive transitions (payment confirmation, OTP generation, kiosk status updates)
+    //   must be performed by a trusted backend using Firebase Admin SDK.
+    match /printJobs/{jobId} {
+      allow read: if signedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if signedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.jobId == jobId
+        && request.resource.data.paymentStatus == "awaiting_payment"
+        && request.resource.data.jobStatus == "awaiting_payment"
+        && request.resource.data.otpHash == null
+        && request.resource.data.otpExpiry == null
+        && request.resource.data.otpAttempts == 0
+        && request.resource.data.otpRedeemedAt == null
+        && request.resource.data.documentName is string
+        && request.resource.data.pageCount is int
+        && request.resource.data.copies is int
+        && request.resource.data.totalPrintedPages is int
+        && request.resource.data.pricePerPage is number
+        && request.resource.data.totalAmount is number;
+
+      // Allow owner to update ONLY non-sensitive settings while awaiting payment.
+      // Price/total fields must still match server-calculated values in a real deployment;
+      // prefer routing updates through a trusted backend.
+      allow update: if signedIn()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.jobId == resource.data.jobId
+        && resource.data.paymentStatus == "awaiting_payment"
+        && resource.data.jobStatus == "awaiting_payment"
+        && request.resource.data.paymentStatus == "awaiting_payment"
+        && request.resource.data.jobStatus == "awaiting_payment"
+        && request.resource.data.otpHash == null
+        && request.resource.data.otpExpiry == null
+        && request.resource.data.otpAttempts == 0
+        && request.resource.data.otpRedeemedAt == null;
+
+      allow delete: if false;
+    }
+  }
+}
