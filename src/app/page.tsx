@@ -16,7 +16,7 @@ import { getPublicSettings } from "@/lib/config";
 const faqs = [
   {
     q: "What file formats are supported?",
-    a: "AutoPrint currently supports PDF files only. This keeps printing reliable and preserves your document layout.",
+    a: "AutoPrint supports PDF, image (PNG/JPG/WEBP), and Word (DOC/DOCX) files. PDF is recommended for the most reliable layout.",
   },
   {
     q: "How do I collect my document?",
@@ -122,7 +122,7 @@ export default function HomePage() {
           </div>
           <div className="mt-8 grid gap-4 md:grid-cols-3">
             {[
-              { icon: Upload, title: "1. Upload your document", desc: "Select a PDF from your phone or laptop. We’ll show the page count and a preview before you pay." },
+              { icon: Upload, title: "1. Upload your document", desc: "Select a file from your phone or laptop. We’ll show a preview and page count before you pay." },
               { icon: CreditCard, title: "2. Pay securely", desc: "Review your print settings and total cost. Complete the test payment to confirm your job." },
               { icon: KeyRound, title: "3. Collect using your OTP", desc: "Get a one-time code and enter it at the AutoPrint kiosk. Your document prints when you’re there." },
             ].map((s) => (
@@ -191,7 +191,7 @@ export default function HomePage() {
           <div>
             <h2 className="text-2xl font-semibold tracking-tight text-ink">Ready to print?</h2>
             <p className="mt-2 text-muted leading-7 max-w-xl">
-              Upload your PDF and get a pickup code in a few steps. For help, contact{" "}
+              Upload your document and get a pickup code in a few steps. For help, contact{" "}
               <a href={`mailto:${settings.supportEmail}`} className="text-brand hover:underline">{settings.supportEmail}</a>.
             </p>
           </div>

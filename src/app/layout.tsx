@@ -5,6 +5,7 @@ import { Providers } from "@/components/Providers";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { BottomNav } from "@/components/BottomNav";
+import { ServiceWorkerRegister } from "@/components/ServiceWorkerRegister";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -12,6 +13,18 @@ export const metadata: Metadata = {
   title: "AutoPrint — Print your documents. Skip the queue.",
   description:
     "Upload documents, pay securely, and collect your prints at an AutoPrint kiosk with a one-time OTP.",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "AutoPrint",
+  },
+  icons: {
+    icon: [
+      { url: "/favicon.png", type: "image/png" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png" }],
+  },
 };
 
 export const viewport: Viewport = {
@@ -32,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Footer />
             <BottomNav />
           </div>
+          <ServiceWorkerRegister />
         </Providers>
       </body>
     </html>

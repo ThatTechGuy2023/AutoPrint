@@ -136,7 +136,7 @@ export default function PrintSettingsPage() {
                   <p className="text-sm font-medium text-ink truncate">{job.documentName}</p>
                   <p className="text-xs text-muted mt-0.5">{job.pageCount} {job.pageCount === 1 ? "page" : "pages"}</p>
                 </div>
-                <span className="text-xs font-medium text-slate-600 bg-white/80 border border-white/80 px-2.5 py-1 rounded-full shrink-0">PDF</span>
+                <span className="text-xs font-medium text-slate-600 bg-white/80 border border-white/80 px-2.5 py-1 rounded-full shrink-0">{(job.documentName.split('.').pop() || 'FILE').toUpperCase()}</span>
               </div>
             </div>
 

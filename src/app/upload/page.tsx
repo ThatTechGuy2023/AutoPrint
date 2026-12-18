@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { FileUp, FileText, X, ArrowRight, Loader2, AlertCircle, CheckCircle2 } from "lucide-react";
+import { FileUp, FileText, X, ArrowRight, Loader2, AlertCircle, CheckCircle2, Image as ImageIcon } from "lucide-react";
 import { PDFDocument } from "pdf-lib";
 import { ref, uploadBytesResumable } from "firebase/storage";
 import { useAuth } from "@/lib/auth/AuthContext";
@@ -15,9 +15,32 @@ import type { PublicJob } from "@/lib/types";
 
 const settings = getPublicSettings();
 
+const ACCEPTED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".doc", ".docx"];
+const ACCEPT_ATTR = ".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,application/pdf,image/png,image/jpeg,image/webp,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
+function getExt(name: string) {
+  const i = name.lastIndexOf(".");
+  return i >= 0 ? name.slice(i).toLowerCase() : "";
+}
+function isPdf(file: File) {
+  return file.type === "application/pdf" || getExt(file.name) === ".pdf";
+}
+function isImage(file: File) {
+  return file.type.startsWith("image/") || [".png", ".jpg", ".jpeg", ".webp"].includes(getExt(file.name));
+}
+function isWord(file: File) {
+  const ext = getExt(file.name);
+  return ext === ".doc" || ext === ".docx" ||
+    file.type === "application/msword" ||
+    file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+}
 function formatBytes(bytes: number) {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+function friendlyType(file: File) {
+  const ext = getExt(file.name).replace(".", "").toUpperCase();
+  return ext || "FILE";
 }
 
 export default function UploadPage() {
@@ -28,6 +51,7 @@ export default function UploadPage() {
   const [file, setFile] = useState<File | null>(null);
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [pageCountLoading, setPageCountLoading] = useState(false);
+  const [needsManualPageCount, setNeedsManualPageCount] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -48,6 +72,7 @@ export default function UploadPage() {
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setFile(null);
     setPageCount(null);
+    setNeedsManualPageCount(false);
     setPreviewUrl(null);
     setError(null);
     setUploadProgress(0);
@@ -58,9 +83,13 @@ export default function UploadPage() {
   const handleFile = useCallback(async (f: File | null) => {
     setError(null);
     setPageCount(null);
+    setNeedsManualPageCount(false);
     if (!f) return;
-    if (f.type !== "application/pdf" && !f.name.toLowerCase().endsWith(".pdf")) {
-      setError("Only PDF files are supported. Please select a .pdf document.");
+
+    const ext = getExt(f.name);
+    const allowed = ACCEPTED_EXTENSIONS.includes(ext) || isPdf(f) || isImage(f) || isWord(f);
+    if (!allowed) {
+      setError("Unsupported file type. Please upload a PDF, image (PNG/JPG/WEBP), or Word document (DOC/DOCX).");
       return;
     }
     const maxBytes = settings.maximumFileSizeMb * 1024 * 1024;
@@ -73,37 +102,57 @@ export default function UploadPage() {
       return;
     }
 
-    setPageCountLoading(true);
-    try {
-      const bytes = await f.arrayBuffer();
-      const header = new TextDecoder().decode(bytes.slice(0, 4));
-      if (header !== "%PDF") {
-        setError("This file does not appear to be a valid PDF.");
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    const url = URL.createObjectURL(f);
+    setFile(f);
+    setPreviewUrl(url);
+
+    if (isPdf(f)) {
+      setPageCountLoading(true);
+      try {
+        const bytes = await f.arrayBuffer();
+        const header = new TextDecoder().decode(bytes.slice(0, 4));
+        if (header !== "%PDF") {
+          setError("This file does not appear to be a valid PDF.");
+          setFile(null);
+          setPreviewUrl(null);
+          URL.revokeObjectURL(url);
+          return;
+        }
+        const pdf = await PDFDocument.load(bytes, { ignoreEncryption: false });
+        const count = pdf.getPageCount();
+        if (count < 1) {
+          setError("Could not detect any pages in this PDF.");
+          setFile(null);
+          setPreviewUrl(null);
+          URL.revokeObjectURL(url);
+          return;
+        }
+        setPageCount(count);
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : "";
+        if (msg.toLowerCase().includes("encrypt")) {
+          setError("This PDF is encrypted/password-protected. Please upload an unlocked PDF.");
+        } else {
+          setError("We couldn't read this PDF. Please check the file and try again.");
+        }
+        setFile(null);
+        setPreviewUrl(null);
+        URL.revokeObjectURL(url);
+      } finally {
         setPageCountLoading(false);
-        return;
       }
-      const pdf = await PDFDocument.load(bytes, { ignoreEncryption: false });
-      const count = pdf.getPageCount();
-      if (count < 1) {
-        setError("Could not detect any pages in this PDF.");
-        setPageCountLoading(false);
-        return;
-      }
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      const url = URL.createObjectURL(f);
-      setFile(f);
-      setPageCount(count);
-      setPreviewUrl(url);
-    } catch (e: unknown) {
-      const msg = e instanceof Error ? e.message : "";
-      if (msg.toLowerCase().includes("encrypt")) {
-        setError("This PDF is encrypted/password-protected. Please upload an unlocked PDF.");
-      } else {
-        setError("We couldn't read this PDF. Please check the file and try again.");
-      }
-    } finally {
-      setPageCountLoading(false);
+      return;
     }
+
+    if (isImage(f)) {
+      setPageCount(1);
+      return;
+    }
+
+    // Word/other supported docs: ask user to confirm page count.
+    setNeedsManualPageCount(true);
+    setPageCount(1);
   }, [previewUrl]);
 
   const onDrop = (e: React.DragEvent) => {
@@ -113,7 +162,7 @@ export default function UploadPage() {
     void handleFile(f);
   };
 
-  const canContinue = !!file && !!pageCount && !uploading && !pageCountLoading;
+  const canContinue = !!file && !!pageCount && pageCount > 0 && !uploading && !pageCountLoading;
 
   const onContinue = async () => {
     if (!file || !pageCount || !user) return;
@@ -123,9 +172,9 @@ export default function UploadPage() {
     try {
       let storagePath: string | null = null;
       let localFileName: string | null = null;
+      const contentType = file.type || "application/octet-stream";
 
       if (isSupabaseConfigured()) {
-        // Legit mode (Supabase): upload directly to Supabase Storage.
         setStage("Uploading document to secure storage...");
         const supabase = getSupabase();
         if (!supabase) throw new Error("Supabase is not configured.");
@@ -133,14 +182,13 @@ export default function UploadPage() {
         const path = `${user.uid}/${Date.now()}-${safeName}`;
         setUploadProgress(20);
         const { error: upErr } = await supabase.storage.from("documents").upload(path, file, {
-          contentType: "application/pdf",
+          contentType,
           upsert: false,
         });
         if (upErr) throw new Error(upErr.message);
         setUploadProgress(100);
         storagePath = path;
       } else if (isFirebaseConfigured()) {
-        // Legacy Firebase mode: upload directly to Firebase Storage.
         setStage("Uploading document to secure storage...");
         const { storage } = getFirebase();
         if (!storage) throw new Error("Firebase Storage is not available.");
@@ -148,7 +196,7 @@ export default function UploadPage() {
         const path = `users/${user.uid}/jobs/${Date.now()}-${safeName}`;
         const storageRef = ref(storage, path);
         await new Promise<void>((resolve, reject) => {
-          const task = uploadBytesResumable(storageRef, file, { contentType: "application/pdf" });
+          const task = uploadBytesResumable(storageRef, file, { contentType });
           task.on("state_changed", (snap) => {
             const pct = Math.round((snap.bytesTransferred / snap.totalBytes) * 100);
             setUploadProgress(pct);
@@ -156,7 +204,6 @@ export default function UploadPage() {
         });
         storagePath = path;
       } else {
-        // Demo mode: upload to local server endpoint.
         setStage("Uploading document...");
         const form = new FormData();
         form.append("file", file);
@@ -182,7 +229,6 @@ export default function UploadPage() {
         localFileName = uploadResult.localFileName;
       }
 
-      // Create print job (server calculates pricing defaults)
       setStage("Creating your print job...");
       setUploadProgress(100);
       const jobRes = await apiFetch<{ job: PublicJob }>("/api/jobs", {
@@ -215,76 +261,99 @@ export default function UploadPage() {
     return <div className="container-page py-16 text-muted">Loading...</div>;
   }
 
+  const typeLabel = file ? friendlyType(file) : null;
+
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page py-8 sm:py-14">
       <div className="max-w-5xl mx-auto">
-        <div className="mb-8">
+        <div className="mb-6 sm:mb-8 animate-fade-up">
           <p className="text-sm font-semibold text-brand mb-2">Step 1 of 3</p>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">Upload your document</h1>
-          <p className="mt-2 text-muted max-w-2xl">Upload a PDF, confirm the page count, then choose your print settings. Your file stays private to your account.</p>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">Upload your document</h1>
+          <p className="mt-2 text-muted max-w-2xl">Upload a PDF, image, or Word document, confirm the page count, then choose your print settings.</p>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-5">
-          <div className="lg:col-span-3 space-y-5">
+        <div className="grid gap-5 lg:gap-6 lg:grid-cols-5">
+          <div className="lg:col-span-3 space-y-5 min-w-0">
             {!file ? (
               <div
                 onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
                 onDragLeave={() => setDragOver(false)}
                 onDrop={onDrop}
-                className={`card p-8 sm:p-10 border-2 border-dashed transition-colors ${dragOver ? "border-brand bg-blue-50/40" : "border-slate-200 hover:border-slate-300"}`}
+                className={`card p-6 sm:p-10 border-2 border-dashed transition-colors ${dragOver ? "border-brand bg-blue-50/40" : "border-slate-200/80 hover:border-slate-300"}`}
               >
                 <div className="flex flex-col items-center text-center">
-                  <div className="h-14 w-14 rounded-2xl bg-brand-light text-brand flex items-center justify-center mb-4">
+                  <div className="h-14 w-14 rounded-2xl bg-brand-light text-brand flex items-center justify-center mb-4 shadow-soft">
                     <FileUp size={26} />
                   </div>
-                  <h2 className="text-lg font-semibold text-ink">Drop your PDF here</h2>
+                  <h2 className="text-lg font-semibold text-ink">Drop your file here</h2>
                   <p className="mt-2 text-sm text-muted max-w-sm">
-                    Drag and drop your document, or choose a file from your device.
+                    Drag and drop a document, or choose a file from your device.
                   </p>
-                  <button onClick={() => inputRef.current?.click()} className="btn-primary mt-6">
-                    Choose PDF file
+                  <button onClick={() => inputRef.current?.click()} className="btn-primary mt-6 w-full sm:w-auto">
+                    Choose file
                   </button>
-                  <p className="mt-4 text-xs text-muted">PDF only • Max {settings.maximumFileSizeMb} MB</p>
+                  <p className="mt-4 text-xs text-muted leading-5">PDF, PNG, JPG, WEBP, DOC, DOCX · Max {settings.maximumFileSizeMb} MB</p>
                   <input
                     ref={inputRef}
                     type="file"
-                    accept="application/pdf,.pdf"
+                    accept={ACCEPT_ATTR}
                     className="hidden"
                     onChange={(e) => void handleFile(e.target.files?.[0] || null)}
                   />
                 </div>
               </div>
             ) : (
-              <div className="card p-5 sm:p-6">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex items-start gap-4 min-w-0">
-                    <div className="h-12 w-12 rounded-xl bg-blue-50 text-brand flex items-center justify-center shrink-0">
-                      <FileText size={22} />
+              <div className="card p-5 sm:p-6 min-w-0">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 sm:gap-4 min-w-0">
+                    <div className="h-12 w-12 rounded-2xl bg-blue-50 text-brand flex items-center justify-center shrink-0">
+                      {isImage(file) ? <ImageIcon size={22} /> : <FileText size={22} />}
                     </div>
                     <div className="min-w-0">
-                      <p className="font-semibold text-ink truncate" title={file.name}>{file.name}</p>
-                      <p className="text-sm text-muted mt-0.5">
+                      <p className="font-semibold text-ink break-words" title={file.name}>{file.name}</p>
+                      <p className="text-sm text-muted mt-0.5 break-words">
                         {formatBytes(file.size)}
-                        {pageCountLoading && <span className="ml-2">• Reading pages...</span>}
-                        {pageCount !== null && <span className="ml-2">• {pageCount} {pageCount === 1 ? "page" : "pages"}</span>}
+                        {pageCountLoading && <span className="ml-2">· Reading pages...</span>}
+                        {pageCount !== null && !pageCountLoading && <span className="ml-2">· {pageCount} {pageCount === 1 ? "page" : "pages"}</span>}
                       </p>
-                      {pageCount !== null && (
+                      {pageCount !== null && !needsManualPageCount && (
                         <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-green-700">
-                          <CheckCircle2 size={14} /> PDF validated
+                          <CheckCircle2 size={14} /> File ready
                         </p>
                       )}
                     </div>
                   </div>
-                  <button onClick={reset} className="p-2 rounded-lg text-muted hover:text-ink hover:bg-slate-100" aria-label="Remove file" disabled={uploading}>
+                  <button onClick={reset} className="p-2 rounded-xl text-muted hover:text-ink hover:bg-white/70 shrink-0" aria-label="Remove file" disabled={uploading}>
                     <X size={18} />
                   </button>
                 </div>
 
+                {needsManualPageCount && (
+                  <div className="mt-5 rounded-2xl bg-amber-50/90 border border-amber-200 p-4">
+                    <p className="text-sm font-medium text-amber-900">Confirm page count</p>
+                    <p className="text-xs text-amber-800 mt-1 leading-5">
+                      Page count can’t be detected automatically for Word documents. Please enter the number of pages to print.
+                    </p>
+                    <div className="mt-3 flex items-center gap-3">
+                      <label className="text-sm text-ink font-medium" htmlFor="manualPages">Pages</label>
+                      <input
+                        id="manualPages"
+                        type="number"
+                        min={1}
+                        max={500}
+                        value={pageCount ?? 1}
+                        onChange={(e) => setPageCount(Math.max(1, Math.min(500, Number(e.target.value) || 1)))}
+                        className="input w-28"
+                      />
+                    </div>
+                  </div>
+                )}
+
                 {uploading && (
                   <div className="mt-5">
-                    <div className="flex justify-between text-xs text-muted mb-2">
-                      <span>{stage || "Uploading..."}</span>
-                      <span>{uploadProgress}%</span>
+                    <div className="flex justify-between text-xs text-muted mb-2 gap-3">
+                      <span className="truncate">{stage || "Uploading..."}</span>
+                      <span className="shrink-0">{uploadProgress}%</span>
                     </div>
                     <div className="h-2 rounded-full bg-slate-100 overflow-hidden">
                       <div className="h-full bg-brand rounded-full transition-all duration-200" style={{ width: `${uploadProgress}%` }} />
@@ -297,50 +366,70 @@ export default function UploadPage() {
                     Replace file
                   </button>
                   <button onClick={onContinue} disabled={!canContinue} className="btn-primary w-full sm:w-auto sm:ml-auto">
-                    {uploading ? <><Loader2 size={16} className="animate-spin" /> Working...</> : <>Continue to print settings <ArrowRight size={16} /></>}
+                    {uploading ? (
+                      <><Loader2 size={16} className="animate-spin" /> {stage || "Working..."}</>
+                    ) : (
+                      <>Continue <ArrowRight size={16} /></>
+                    )}
                   </button>
-                  <input ref={inputRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => void handleFile(e.target.files?.[0] || null)} />
+                  <input ref={inputRef} type="file" accept={ACCEPT_ATTR} className="hidden" onChange={(e) => void handleFile(e.target.files?.[0] || null)} />
                 </div>
               </div>
             )}
 
             {error && (
-              <div className="rounded-xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-700 flex gap-3">
+              <div className="rounded-2xl bg-red-50/90 border border-red-100 px-4 py-3 text-sm text-red-700 flex gap-3">
                 <AlertCircle size={18} className="shrink-0 mt-0.5" />
-                <span>{error}</span>
+                <span className="min-w-0 break-words">{error}</span>
               </div>
             )}
 
-            {previewUrl && (
+            {previewUrl && file && (
               <div className="card overflow-hidden">
-                <div className="px-5 py-4 border-b border-border flex items-center justify-between">
-                  <div>
+                <div className="px-5 py-4 border-b border-white/70 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
                     <h3 className="text-sm font-semibold text-ink">Document preview</h3>
                     <p className="text-xs text-muted mt-0.5">Confirm this is the right file before continuing.</p>
                   </div>
+                  {typeLabel && <span className="text-xs font-medium text-slate-600 bg-white/80 border border-white/80 px-2.5 py-1 rounded-full shrink-0">{typeLabel}</span>}
                 </div>
-                <div className="bg-slate-100">
-                  <iframe src={previewUrl} title="PDF preview" className="w-full h-[420px] sm:h-[560px] bg-white" />
+                <div className="bg-slate-100/70">
+                  {isPdf(file) ? (
+                    <iframe src={previewUrl} title="PDF preview" className="w-full h-[360px] sm:h-[560px] bg-white" />
+                  ) : isImage(file) ? (
+                    <div className="p-4 flex items-center justify-center min-h-[260px]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={previewUrl} alt="Upload preview" className="max-h-[520px] w-auto max-w-full rounded-xl object-contain bg-white" />
+                    </div>
+                  ) : (
+                    <div className="p-8 sm:p-10 text-center">
+                      <div className="mx-auto h-14 w-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 mb-4">
+                        <FileText size={24} />
+                      </div>
+                      <p className="text-sm font-medium text-ink break-words">{file.name}</p>
+                      <p className="text-xs text-muted mt-1">Preview isn’t available for this file type, but it can still be uploaded for printing.</p>
+                    </div>
+                  )}
                 </div>
               </div>
             )}
           </div>
 
-          <div className="lg:col-span-2">
-            <div className="card p-6 sticky top-24">
+          <div className="lg:col-span-2 min-w-0">
+            <div className="card p-5 sm:p-6 lg:sticky lg:top-24">
               <h3 className="font-semibold text-ink mb-4">Upload checklist</h3>
               <ul className="space-y-3 text-sm">
-                <li className="flex gap-3"><span className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center text-xs ${file ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"}`}>1</span><span className={file ? "text-ink" : "text-muted"}>Select a PDF document</span></li>
-                <li className="flex gap-3"><span className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center text-xs ${pageCount ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"}`}>2</span><span className={pageCount ? "text-ink" : "text-muted"}>Confirm page count{pageCount ? ` (${pageCount} pages)` : ""}</span></li>
+                <li className="flex gap-3"><span className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center text-xs ${file ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"}`}>1</span><span className={file ? "text-ink" : "text-muted"}>Select a document</span></li>
+                <li className="flex gap-3"><span className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center text-xs ${pageCount ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"}`}>2</span><span className={pageCount ? "text-ink" : "text-muted"}>Confirm page count{pageCount ? ` (${pageCount} ${pageCount === 1 ? "page" : "pages"})` : ""}</span></li>
                 <li className="flex gap-3"><span className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center text-xs bg-slate-100 text-slate-500`}>3</span><span className="text-muted">Choose print settings &amp; pay</span></li>
               </ul>
-              <div className="mt-6 pt-5 border-t border-border space-y-2 text-sm">
-                <div className="flex justify-between"><span className="text-muted">Accepted format</span><span className="text-ink font-medium">PDF</span></div>
-                <div className="flex justify-between"><span className="text-muted">Max file size</span><span className="text-ink font-medium">{settings.maximumFileSizeMb} MB</span></div>
-                <div className="flex justify-between"><span className="text-muted">Price per page</span><span className="text-ink font-medium">{formatNaira(settings.pricePerPage)}/page</span></div>
+              <div className="mt-6 pt-5 border-t border-slate-200/70 space-y-2 text-sm">
+                <div className="flex justify-between gap-4"><span className="text-muted">Accepted formats</span><span className="text-ink font-medium text-right">PDF, Images, Word</span></div>
+                <div className="flex justify-between gap-4"><span className="text-muted">Max file size</span><span className="text-ink font-medium">{settings.maximumFileSizeMb} MB</span></div>
+                <div className="flex justify-between gap-4"><span className="text-muted">Price per page</span><span className="text-ink font-medium">{formatNaira(settings.pricePerPage)}/page</span></div>
               </div>
               <p className="mt-5 text-xs text-muted leading-5">
-                Your PDF is uploaded securely and linked to your account. Price is confirmed on the server before payment.
+                Your file is uploaded securely and linked to your account. The final price is confirmed on the server before payment.
               </p>
             </div>
           </div>

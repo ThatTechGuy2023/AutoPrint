@@ -15,7 +15,7 @@ export function Footer() {
             <span className="font-semibold text-ink">{APP_NAME}</span>
           </div>
           <p className="text-sm text-muted leading-6 max-w-xs">
-            Self-service document printing for university campuses. Upload, pay, collect with an OTP.
+            Self-service document printing for university campuses. Upload a PDF, image, or Word doc, pay, and collect with an OTP.
           </p>
         </div>
         <div>
@@ -38,7 +38,7 @@ export function Footer() {
       <div className="border-t border-white/60">
         <div className="container-page py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
           <span>© {new Date().getFullYear()} {APP_NAME}. Built for campus printing.</span>
-          <span>Secure OTP collection · PDF only · Mobile-first</span>
+          <span>Secure OTP collection · Multi-format · Mobile-first</span>
         </div>
       </div>
     </footer>
