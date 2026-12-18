@@ -70,9 +70,14 @@ export function computePricing(input: {
   return { totalPrintedPages, totalSheets, pricePerPage, totalAmount };
 }
 
+const ALLOWED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".doc", ".docx"];
+
 export function validateCreateJobInput(raw: CreateJobInput): string | null {
   if (!raw.documentName || raw.documentName.trim().length < 1) return "Document name is required.";
-  if (!raw.documentName.toLowerCase().endsWith(".pdf")) return "Only PDF files are supported.";
+  const lower = raw.documentName.toLowerCase();
+  if (!ALLOWED_EXTENSIONS.some((ext) => lower.endsWith(ext))) {
+    return "Unsupported file type. Please upload a PDF, image, or Word document.";
+  }
   if (!Number.isInteger(raw.pageCount) || raw.pageCount < 1) return "Invalid page count.";
   if (!Number.isInteger(raw.copies) || raw.copies < 1 || raw.copies > 50) return "Copies must be between 1 and 50.";
   if (!["all", "custom"].includes(raw.pageRangeMode)) return "Invalid page range mode.";
@@ -90,5 +95,5 @@ export function validateCreateJobInput(raw: CreateJobInput): string | null {
 }
 
 export function formatNaira(amount: number): string {
-  return `₦${amount.toLocaleString("en-NG")}`;
+  return `NGN ${amount.toLocaleString("en-NG")}`;
 }
