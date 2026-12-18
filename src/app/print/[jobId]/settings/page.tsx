@@ -108,46 +108,46 @@ export default function PrintSettingsPage() {
   if (job.paymentStatus === "paid") {
     return (
       <div className="container-page py-16 max-w-2xl">
-        <div className="card p-8">
+        <div className="card p-6 sm:p-8">
           <h1 className="text-2xl font-semibold text-ink">This job is already paid</h1>
           <p className="mt-2 text-muted">Settings can no longer be changed. You can view your order from the dashboard.</p>
-          <button onClick={() => router.push("/dashboard")} className="btn-primary mt-6">Go to my orders</button>
+          <button onClick={() => router.push("/dashboard")} className="btn-primary mt-6 w-full sm:w-auto">Go to my orders</button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page py-8 sm:py-14">
       <div className="max-w-5xl mx-auto">
-        <div className="mb-8">
+        <div className="mb-6 sm:mb-8 animate-fade-up">
           <p className="text-sm font-semibold text-brand mb-2">Step 2 of 3</p>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">Print settings</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">Print settings</h1>
           <p className="mt-2 text-muted">Configure how your document should be printed. The price updates automatically.</p>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-5">
-          <div className="lg:col-span-3 space-y-5">
-            <div className="card p-6">
+        <div className="grid gap-5 lg:gap-6 lg:grid-cols-5">
+          <div className="lg:col-span-3 space-y-5 min-w-0">
+            <div className="card p-5 sm:p-6">
               <h2 className="font-semibold text-ink mb-1">Document</h2>
               <p className="text-sm text-muted mb-5">The file you uploaded.</p>
-              <div className="rounded-xl bg-slate-50 border border-slate-100 px-4 py-3 flex items-center justify-between gap-4">
+              <div className="rounded-2xl bg-white/60 border border-white/80 px-4 py-3 flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-ink truncate">{job.documentName}</p>
                   <p className="text-xs text-muted mt-0.5">{job.pageCount} {job.pageCount === 1 ? "page" : "pages"}</p>
                 </div>
-                <span className="text-xs font-medium text-slate-600 bg-white border border-border px-2.5 py-1 rounded-full">PDF</span>
+                <span className="text-xs font-medium text-slate-600 bg-white/80 border border-white/80 px-2.5 py-1 rounded-full shrink-0">PDF</span>
               </div>
             </div>
 
-            <div className="card p-6">
+            <div className="card p-5 sm:p-6">
               <h2 className="font-semibold text-ink mb-5">Settings</h2>
 
               <div className="space-y-6">
                 <div>
                   <label className="label">Number of copies</label>
-                  <div className="flex items-center gap-3">
-                    <button type="button" onClick={() => setCopies((c) => Math.max(1, c - 1))} className="h-10 w-10 rounded-xl border border-border bg-white hover:bg-slate-50 flex items-center justify-center text-ink">
+                  <div className="flex flex-wrap items-center gap-3">
+                    <button type="button" onClick={() => setCopies((c) => Math.max(1, c - 1))} className="h-11 w-11 rounded-xl border border-white/80 bg-white/70 hover:bg-white flex items-center justify-center text-ink shrink-0">
                       <Minus size={16} />
                     </button>
                     <input
@@ -158,7 +158,7 @@ export default function PrintSettingsPage() {
                       onChange={(e) => setCopies(Math.min(50, Math.max(1, Number(e.target.value) || 1)))}
                       className="input w-24 text-center"
                     />
-                    <button type="button" onClick={() => setCopies((c) => Math.min(50, c + 1))} className="h-10 w-10 rounded-xl border border-border bg-white hover:bg-slate-50 flex items-center justify-center text-ink">
+                    <button type="button" onClick={() => setCopies((c) => Math.min(50, c + 1))} className="h-11 w-11 rounded-xl border border-white/80 bg-white/70 hover:bg-white flex items-center justify-center text-ink shrink-0">
                       <Plus size={16} />
                     </button>
                     <span className="text-sm text-muted">Max 50</span>
@@ -168,14 +168,14 @@ export default function PrintSettingsPage() {
                 <div>
                   <label className="label">Page range</label>
                   <div className="grid sm:grid-cols-2 gap-3">
-                    <label className={`flex items-start gap-3 rounded-xl border px-4 py-3 cursor-pointer transition ${pageRangeMode === "all" ? "border-brand bg-blue-50/40" : "border-border hover:bg-slate-50"}`}>
+                    <label className={`flex items-start gap-3 rounded-2xl border px-4 py-3.5 cursor-pointer transition ${pageRangeMode === "all" ? "border-blue-200 bg-blue-50/60 shadow-soft" : "border-white/80 bg-white/45 hover:bg-white/70"}`}>
                       <input type="radio" name="pageRange" checked={pageRangeMode === "all"} onChange={() => setPageRangeMode("all")} className="mt-1" />
                       <div>
                         <p className="text-sm font-medium text-ink">All pages</p>
                         <p className="text-xs text-muted mt-0.5">Print every page (1–{job.pageCount})</p>
                       </div>
                     </label>
-                    <label className={`flex items-start gap-3 rounded-xl border px-4 py-3 cursor-pointer transition ${pageRangeMode === "custom" ? "border-brand bg-blue-50/40" : "border-border hover:bg-slate-50"}`}>
+                    <label className={`flex items-start gap-3 rounded-2xl border px-4 py-3.5 cursor-pointer transition ${pageRangeMode === "custom" ? "border-blue-200 bg-blue-50/60 shadow-soft" : "border-white/80 bg-white/45 hover:bg-white/70"}`}>
                       <input type="radio" name="pageRange" checked={pageRangeMode === "custom"} onChange={() => setPageRangeMode("custom")} className="mt-1" />
                       <div>
                         <p className="text-sm font-medium text-ink">Custom range</p>
@@ -184,7 +184,7 @@ export default function PrintSettingsPage() {
                     </label>
                   </div>
                   {pageRangeMode === "custom" && (
-                    <div className="mt-4 flex items-end gap-3">
+                    <div className="mt-4 flex flex-wrap items-end gap-3">
                       <div>
                         <label className="label text-xs">From</label>
                         <input type="number" min={1} max={job.pageCount} value={rangeStart} onChange={(e) => setRangeStart(Number(e.target.value))} className="input w-28" />
@@ -220,14 +220,14 @@ export default function PrintSettingsPage() {
                 <div>
                   <label className="label">Sides</label>
                   <div className="grid sm:grid-cols-2 gap-3">
-                    <label className={`flex items-start gap-3 rounded-xl border px-4 py-3 cursor-pointer transition ${duplex === "single" ? "border-brand bg-blue-50/40" : "border-border hover:bg-slate-50"}`}>
+                    <label className={`flex items-start gap-3 rounded-2xl border px-4 py-3.5 cursor-pointer transition ${duplex === "single" ? "border-blue-200 bg-blue-50/60 shadow-soft" : "border-white/80 bg-white/45 hover:bg-white/70"}`}>
                       <input type="radio" name="duplex" checked={duplex === "single"} onChange={() => setDuplex("single")} className="mt-1" />
                       <div>
                         <p className="text-sm font-medium text-ink">Single-sided</p>
                         <p className="text-xs text-muted mt-0.5">Print on one side of each sheet</p>
                       </div>
                     </label>
-                    <label className={`flex items-start gap-3 rounded-xl border px-4 py-3 cursor-pointer transition ${duplex === "double" ? "border-brand bg-blue-50/40" : "border-border hover:bg-slate-50"}`}>
+                    <label className={`flex items-start gap-3 rounded-2xl border px-4 py-3.5 cursor-pointer transition ${duplex === "double" ? "border-blue-200 bg-blue-50/60 shadow-soft" : "border-white/80 bg-white/45 hover:bg-white/70"}`}>
                       <input type="radio" name="duplex" checked={duplex === "double"} onChange={() => setDuplex("double")} className="mt-1" />
                       <div>
                         <p className="text-sm font-medium text-ink">Double-sided</p>
@@ -240,36 +240,36 @@ export default function PrintSettingsPage() {
             </div>
 
             {error && (
-              <div className="rounded-xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-700 flex gap-3">
+              <div className="rounded-2xl bg-red-50/90 border border-red-100 px-4 py-3 text-sm text-red-700 flex gap-3">
                 <AlertCircle size={18} className="shrink-0 mt-0.5" /><span>{error}</span>
               </div>
             )}
 
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button onClick={() => router.push("/upload")} className="btn-secondary">Back</button>
-              <button onClick={onContinue} disabled={saving || !!rangeError} className="btn-primary sm:ml-auto">
-                {saving ? <><Loader2 size={16} className="animate-spin" /> Saving...</> : <>Continue to confirmation <ArrowRight size={16} /></>}
+            <div className="flex flex-col-reverse sm:flex-row gap-3">
+              <button onClick={() => router.push("/upload")} className="btn-secondary w-full sm:w-auto">Back</button>
+              <button onClick={onContinue} disabled={saving || !!rangeError} className="btn-primary w-full sm:w-auto sm:ml-auto">
+                {saving ? <><Loader2 size={16} className="animate-spin" /> Saving...</> : <>Continue <ArrowRight size={16} /></>}
               </button>
             </div>
           </div>
 
-          <div className="lg:col-span-2">
-            <div className="card p-6 sticky top-24">
+          <div className="lg:col-span-2 min-w-0">
+            <div className="card p-5 sm:p-6 lg:sticky lg:top-24">
               <h3 className="font-semibold text-ink mb-4">Order summary</h3>
               <div className="space-y-3 text-sm">
                 <div className="flex justify-between gap-4"><span className="text-muted">Document</span><span className="text-ink font-medium text-right truncate max-w-[180px]">{job.documentName}</span></div>
                 <div className="flex justify-between gap-4"><span className="text-muted">Document pages</span><span className="text-ink">{job.pageCount}</span></div>
                 <div className="flex justify-between gap-4"><span className="text-muted">Copies</span><span className="text-ink">{copies}</span></div>
-                <div className="flex justify-between gap-4"><span className="text-muted">Page range</span><span className="text-ink">{pageRangeMode === "all" ? `All (1–${job.pageCount})` : `${rangeStart}–${rangeEnd}`}</span></div>
+                <div className="flex justify-between gap-4"><span className="text-muted">Page range</span><span className="text-ink text-right">{pageRangeMode === "all" ? `All (1–${job.pageCount})` : `${rangeStart}–${rangeEnd}`}</span></div>
                 <div className="flex justify-between gap-4"><span className="text-muted">Paper</span><span className="text-ink">{paperSize}</span></div>
                 <div className="flex justify-between gap-4"><span className="text-muted">Colour</span><span className="text-ink">Black &amp; white</span></div>
                 <div className="flex justify-between gap-4"><span className="text-muted">Sides</span><span className="text-ink">{duplex === "double" ? "Double-sided" : "Single-sided"}</span></div>
-                <div className="border-t border-border pt-3 flex justify-between gap-4"><span className="text-muted">Pages to print</span><span className="text-ink font-medium">{pricing?.totalPrintedPages ?? "—"}</span></div>
+                <div className="border-t border-slate-200/70 pt-3 flex justify-between gap-4"><span className="text-muted">Pages to print</span><span className="text-ink font-medium">{pricing?.totalPrintedPages ?? "—"}</span></div>
                 <div className="flex justify-between gap-4"><span className="text-muted">Sheets to use</span><span className="text-ink">{pricing?.totalSheets ?? "—"}</span></div>
                 <div className="flex justify-between gap-4"><span className="text-muted">Price per page</span><span className="text-ink">{formatNaira(pricing?.pricePerPage ?? job.pricePerPage)}</span></div>
-                <div className="border-t border-border pt-3 flex justify-between gap-4">
+                <div className="border-t border-slate-200/70 pt-3 flex justify-between gap-4 items-end">
                   <span className="font-semibold text-ink">Total</span>
-                  <span className="font-semibold text-ink text-lg">{formatNaira(pricing?.totalAmount ?? 0)}</span>
+                  <span className="font-semibold text-ink text-xl">{formatNaira(pricing?.totalAmount ?? 0)}</span>
                 </div>
               </div>
               <p className="mt-5 text-xs text-muted leading-5">

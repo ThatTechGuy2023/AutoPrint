@@ -292,11 +292,11 @@ export default function UploadPage() {
                   </div>
                 )}
 
-                <div className="mt-5 flex flex-col sm:flex-row gap-3">
-                  <button onClick={() => inputRef.current?.click()} className="btn-secondary" disabled={uploading}>
+                <div className="mt-5 flex flex-col-reverse sm:flex-row gap-3">
+                  <button onClick={() => inputRef.current?.click()} className="btn-secondary w-full sm:w-auto" disabled={uploading}>
                     Replace file
                   </button>
-                  <button onClick={onContinue} disabled={!canContinue} className="btn-primary sm:ml-auto">
+                  <button onClick={onContinue} disabled={!canContinue} className="btn-primary w-full sm:w-auto sm:ml-auto">
                     {uploading ? <><Loader2 size={16} className="animate-spin" /> Working...</> : <>Continue to print settings <ArrowRight size={16} /></>}
                   </button>
                   <input ref={inputRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(e) => void handleFile(e.target.files?.[0] || null)} />

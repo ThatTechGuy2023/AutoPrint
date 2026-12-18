@@ -68,12 +68,12 @@ export default function ConfirmPaymentPage() {
   if (job.paymentStatus === "paid") {
     return (
       <div className="container-page py-16 max-w-2xl">
-        <div className="card p-8">
+        <div className="card p-6 sm:p-8">
           <h1 className="text-2xl font-semibold text-ink">Payment already confirmed</h1>
           <p className="mt-2 text-muted">This job has been paid. If you already received your OTP, use it at the kiosk. For security, the OTP is only shown once.</p>
-          <div className="mt-6 flex gap-3">
-            <button onClick={() => router.push(`/print/${jobId}/success`)} className="btn-primary">View collection page</button>
-            <button onClick={() => router.push("/dashboard")} className="btn-secondary">My orders</button>
+          <div className="mt-6 flex flex-col sm:flex-row gap-3">
+            <button onClick={() => router.push(`/print/${jobId}/success`)} className="btn-primary w-full sm:w-auto">View collection page</button>
+            <button onClick={() => router.push("/dashboard")} className="btn-secondary w-full sm:w-auto">My orders</button>
           </div>
         </div>
       </div>
@@ -81,19 +81,19 @@ export default function ConfirmPaymentPage() {
   }
 
   return (
-    <div className="container-page py-10 sm:py-14">
+    <div className="container-page py-8 sm:py-14">
       <div className="max-w-5xl mx-auto">
-        <div className="mb-8">
+        <div className="mb-6 sm:mb-8 animate-fade-up">
           <p className="text-sm font-semibold text-brand mb-2">Step 3 of 3</p>
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">Confirm and pay</h1>
+          <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">Confirm and pay</h1>
           <p className="mt-2 text-muted">Review your order carefully. You’ll receive your kiosk OTP after payment is confirmed.</p>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-5">
-          <div className="lg:col-span-3 space-y-5">
-            <div className="card p-6">
+        <div className="grid gap-5 lg:gap-6 lg:grid-cols-5">
+          <div className="lg:col-span-3 space-y-5 min-w-0">
+            <div className="card p-5 sm:p-6">
               <h2 className="font-semibold text-ink mb-4">Order summary</h2>
-              <div className="divide-y divide-slate-100 text-sm">
+              <div className="divide-y divide-slate-200/70 text-sm">
                 {[
                   ["Job reference", job.jobId],
                   ["Document", job.documentName],
@@ -107,11 +107,11 @@ export default function ConfirmPaymentPage() {
                   ["Price per page", formatNaira(job.pricePerPage)],
                 ].map(([k, v]) => (
                   <div key={k} className="flex justify-between gap-4 py-3">
-                    <span className="text-muted">{k}</span>
-                    <span className="text-ink font-medium text-right break-all">{v}</span>
+                    <span className="text-muted shrink-0">{k}</span>
+                    <span className="text-ink font-medium text-right break-words min-w-0">{v}</span>
                   </div>
                 ))}
-                <div className="flex justify-between gap-4 py-4">
+                <div className="flex justify-between gap-4 py-4 items-end">
                   <span className="font-semibold text-ink">Total amount</span>
                   <span className="font-semibold text-ink text-xl">{formatNaira(job.totalAmount)}</span>
                 </div>
@@ -119,22 +119,22 @@ export default function ConfirmPaymentPage() {
             </div>
 
             {error && (
-              <div className="rounded-xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-700 flex gap-3">
+              <div className="rounded-2xl bg-red-50/90 border border-red-100 px-4 py-3 text-sm text-red-700 flex gap-3">
                 <AlertCircle size={18} className="shrink-0 mt-0.5" /><span>{error}</span>
               </div>
             )}
 
             <div className="flex flex-col sm:flex-row gap-3">
-              <button onClick={() => router.push(`/print/${jobId}/settings`)} className="btn-secondary" disabled={paying}>
+              <button onClick={() => router.push(`/print/${jobId}/settings`)} className="btn-secondary w-full sm:w-auto" disabled={paying}>
                 <ArrowLeft size={16} /> Back to settings
               </button>
             </div>
           </div>
 
-          <div className="lg:col-span-2">
-            <div className="card p-6 sticky top-24">
+          <div className="lg:col-span-2 min-w-0">
+            <div className="card p-5 sm:p-6 lg:sticky lg:top-24">
               <div className="flex items-center gap-3 mb-4">
-                <div className="h-10 w-10 rounded-xl bg-brand-light text-brand flex items-center justify-center">
+                <div className="h-11 w-11 rounded-2xl bg-blue-50 border border-blue-100 text-brand flex items-center justify-center shrink-0">
                   <CreditCard size={20} />
                 </div>
                 <div>
@@ -143,7 +143,7 @@ export default function ConfirmPaymentPage() {
                 </div>
               </div>
 
-              <div className="rounded-xl bg-amber-50 border border-amber-200 p-4 mb-5">
+              <div className="rounded-2xl bg-amber-50/90 border border-amber-200 p-4 mb-5">
                 <div className="flex gap-3">
                   <FlaskConical size={18} className="text-amber-700 shrink-0 mt-0.5" />
                   <div>
@@ -156,12 +156,12 @@ export default function ConfirmPaymentPage() {
               </div>
 
               <div className="space-y-3 text-sm mb-6">
-                <div className="flex justify-between"><span className="text-muted">Amount</span><span className="font-semibold text-ink">{formatNaira(job.totalAmount)}</span></div>
-                <div className="flex justify-between"><span className="text-muted">Method</span><span className="text-ink">Simulated test payment</span></div>
+                <div className="flex justify-between gap-4"><span className="text-muted">Amount</span><span className="font-semibold text-ink">{formatNaira(job.totalAmount)}</span></div>
+                <div className="flex justify-between gap-4"><span className="text-muted">Method</span><span className="text-ink text-right">Simulated test payment</span></div>
               </div>
 
               <button onClick={pay} disabled={paying} className="btn-primary w-full py-3.5">
-                {paying ? <><Loader2 size={16} className="animate-spin" /> Confirming payment...</> : <>Pay {formatNaira(job.totalAmount)} (Test)</>}
+                {paying ? <><Loader2 size={16} className="animate-spin" /> Confirming...</> : <>Pay {formatNaira(job.totalAmount)} (Test)</>}
               </button>
 
               <div className="mt-5 flex items-start gap-2 text-xs text-muted">
