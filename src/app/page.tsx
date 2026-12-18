@@ -44,7 +44,7 @@ export default function HomePage() {
       {/* Hero */}
       <section className="container-page pt-10 pb-14 sm:pt-20 sm:pb-24">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
-          <div>
+          <div className="animate-fade-up">
             <div className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/60 backdrop-blur px-3.5 py-1.5 text-xs font-medium text-brand mb-6 shadow-soft">
               <Sparkles size={13} className="text-brand" />
               Campus self-service printing
@@ -71,7 +71,7 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="relative">
+          <div className="relative animate-fade-up stagger-2">
             <div className="absolute -inset-4 bg-gradient-to-br from-blue-200/40 via-white/0 to-indigo-200/40 rounded-[2rem] blur-2xl pointer-events-none" />
             <div className="card relative p-5 sm:p-8 max-w-lg mx-auto lg:ml-auto">
               <div className="flex items-center justify-between mb-6 gap-4">

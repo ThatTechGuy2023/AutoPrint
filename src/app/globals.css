@@ -21,6 +21,7 @@ body {
 .app-bg {
   position: relative;
   isolation: isolate;
+  overflow-x: clip;
 }
 .app-bg::before,
 .app-bg::after {
@@ -55,7 +56,7 @@ body {
   .glass {
     @apply border border-white/60 bg-white/55 backdrop-blur-xl shadow-card;
   }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.99]; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98]; }
   .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark shadow-soft; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22); }
   .btn-secondary { @apply btn bg-white/70 text-ink border border-white/80 hover:bg-white backdrop-blur; }
   .btn-ghost { @apply btn bg-transparent text-muted hover:bg-white/70 hover:text-ink; }
@@ -65,6 +66,28 @@ body {
   .surface-soft { @apply rounded-2xl border border-white/70 bg-white/55 backdrop-blur-xl; }
 }
 
+/* Smooth reveal animations */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-up { animation: fadeUp .45s ease-out both; }
+.animate-fade-in { animation: fadeIn .35s ease-out both; }
+.stagger-1 { animation-delay: .05s; }
+.stagger-2 { animation-delay: .1s; }
+.stagger-3 { animation-delay: .15s; }
+.stagger-4 { animation-delay: .2s; }
+
+/* Interactive polish */
+.card, .surface-soft { transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
+.card:hover { transform: translateY(-1px); }
+a, button { -webkit-tap-highlight-color: transparent; }
+
 @supports (padding: max(0px)) {
-  .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+  .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
+  .safe-bottom-nav { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
 }

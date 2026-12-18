@@ -4,6 +4,7 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
+import { BottomNav } from "@/components/BottomNav";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -27,8 +28,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Providers>
           <div className="app-bg min-h-screen flex flex-col">
             <Nav />
-            <main className="flex-1 pb-6">{children}</main>
+            <main className="flex-1 pb-28 md:pb-8 animate-fade-in">{children}</main>
             <Footer />
+            <BottomNav />
           </div>
         </Providers>
       </body>
