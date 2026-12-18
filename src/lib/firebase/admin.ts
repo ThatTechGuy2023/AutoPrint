@@ -1,6 +1,6 @@
-import { cert, getApps, initializeApp, type App } from "firebase-admin/app";
-import { getAuth, type Auth } from "firebase-admin/auth";
-import { getFirestore, type Firestore } from "firebase-admin/firestore";
+import type { App } from "firebase-admin/app";
+import type { Auth } from "firebase-admin/auth";
+import type { Firestore } from "firebase-admin/firestore";
 
 let _app: App | null = null;
 
@@ -31,8 +31,9 @@ export function isFirebaseAdminConfigured(): boolean {
   return getServiceAccount() !== null;
 }
 
-export function getAdminApp(): App {
+export async function getAdminApp(): Promise<App> {
   if (_app) return _app;
+  const { cert, getApps, initializeApp } = await import("firebase-admin/app");
   const existing = getApps();
   if (existing.length) {
     _app = existing[0];
@@ -46,10 +47,12 @@ export function getAdminApp(): App {
   return _app;
 }
 
-export function getAdminAuth(): Auth {
-  return getAuth(getAdminApp());
+export async function getAdminAuth(): Promise<Auth> {
+  const { getAuth } = await import("firebase-admin/auth");
+  return getAuth(await getAdminApp());
 }
 
-export function getAdminDb(): Firestore {
-  return getFirestore(getAdminApp());
+export async function getAdminDb(): Promise<Firestore> {
+  const { getFirestore } = await import("firebase-admin/firestore");
+  return getFirestore(await getAdminApp());
 }

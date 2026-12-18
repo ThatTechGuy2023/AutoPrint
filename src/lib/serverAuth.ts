@@ -26,7 +26,8 @@ export async function getRequestUser(req: NextRequest): Promise<RequestUser | nu
   // Firebase Admin legacy mode
   if (token && isFirebaseAdminConfigured()) {
     try {
-      const decoded = await getAdminAuth().verifyIdToken(token);
+      const adminAuth = await getAdminAuth();
+      const decoded = await adminAuth.verifyIdToken(token);
       return { uid: decoded.uid, email: decoded.email };
     } catch {
       return null;

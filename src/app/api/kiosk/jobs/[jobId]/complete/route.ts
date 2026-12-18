@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getJob, updateJob } from "@/lib/server/jobsStore";
 import { isSupabaseAdminConfigured, getSupabaseAdmin } from "@/lib/supabase/admin";
 import { isFirebaseAdminConfigured } from "@/lib/firebase/admin";
-import { getAdminDb } from "@/lib/firebase/admin";
 import fs from "fs";
 import path from "path";
 

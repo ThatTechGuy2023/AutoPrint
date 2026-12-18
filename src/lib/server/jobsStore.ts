@@ -76,7 +76,8 @@ export async function getJobsByUser(userId: string): Promise<PrintJob[]> {
     return (data || []).map(fromRow);
   }
   if (useFirestore()) {
-    const snap = await getAdminDb().collection(COLLECTION).where("userId", "==", userId).orderBy("createdAt", "desc").get();
+    const db = await getAdminDb();
+    const snap = await db.collection(COLLECTION).where("userId", "==", userId).orderBy("createdAt", "desc").get();
     return snap.docs.map((d) => d.data() as PrintJob);
   }
   return demoGetJobsByUser(userId);
@@ -89,7 +90,8 @@ export async function getJob(jobId: string): Promise<PrintJob | null> {
     return data ? fromRow(data) : null;
   }
   if (useFirestore()) {
-    const doc = await getAdminDb().collection(COLLECTION).doc(jobId).get();
+    const db = await getAdminDb();
+    const doc = await db.collection(COLLECTION).doc(jobId).get();
     return doc.exists ? (doc.data() as PrintJob) : null;
   }
   return demoGetJob(jobId);
@@ -106,7 +108,8 @@ export async function getPaidJobsForOtpLookup(): Promise<PrintJob[]> {
     return (data || []).map(fromRow).filter((j) => j.otpHash && !j.otpRedeemedAt);
   }
   if (useFirestore()) {
-    const snap = await getAdminDb().collection(COLLECTION).where("paymentStatus", "==", "paid").where("otpRedeemedAt", "==", null).get();
+    const db = await getAdminDb();
+    const snap = await db.collection(COLLECTION).where("paymentStatus", "==", "paid").where("otpRedeemedAt", "==", null).get();
     return snap.docs.map((d) => d.data() as PrintJob).filter((j) => j.otpHash && !j.otpRedeemedAt);
   }
   return demoGetPaidJobsForOtpLookup();
@@ -119,7 +122,8 @@ export async function createJob(job: PrintJob): Promise<PrintJob> {
     return job;
   }
   if (useFirestore()) {
-    await getAdminDb().collection(COLLECTION).doc(job.jobId).set(job);
+    const db = await getAdminDb();
+    await db.collection(COLLECTION).doc(job.jobId).set(job);
     return job;
   }
   return demoCreateJob(job);
@@ -135,7 +139,8 @@ export async function updateJob(jobId: string, patch: Partial<PrintJob>): Promis
     return updated;
   }
   if (useFirestore()) {
-    const ref = getAdminDb().collection(COLLECTION).doc(jobId);
+    const db = await getAdminDb();
+    const ref = db.collection(COLLECTION).doc(jobId);
     const doc = await ref.get();
     if (!doc.exists) return null;
     const updated = { ...(doc.data() as PrintJob), ...patch, updatedAt: new Date().toISOString() };
