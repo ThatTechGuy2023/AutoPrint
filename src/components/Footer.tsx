@@ -5,7 +5,7 @@ import { getPublicSettings, APP_NAME } from "@/lib/config";
 export function Footer() {
   const settings = getPublicSettings();
   return (
-    <footer className="border-t border-white/60 bg-white/45 backdrop-blur-xl pb-24 md:pb-0">
+    <footer className="border-t border-white/50 bg-white/35 backdrop-blur-2xl pb-24 md:pb-0">
       <div className="container-page py-10 grid gap-8 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2.5 mb-3">

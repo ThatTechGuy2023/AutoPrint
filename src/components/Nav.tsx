@@ -14,10 +14,11 @@ export function Nav() {
   const close = () => setOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/60 bg-white/55 backdrop-blur-xl">
+    <header className="sticky top-0 z-40 border-b border-white/50 bg-white/45 backdrop-blur-2xl supports-[backdrop-filter]:bg-white/40">
+      <div className="absolute inset-x-0 top-0 h-px bg-white/80 pointer-events-none" />
       <div className="container-page flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 min-w-0" onClick={close}>
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand text-white shadow-soft ring-1 ring-white/40">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-gradient-to-b from-blue-500 to-blue-600 text-white shadow-[0_8px_18px_rgba(37,99,235,0.28)] ring-1 ring-white/40">
             <Printer size={18} />
           </div>
           <div className="flex items-center gap-2 min-w-0">
@@ -31,10 +32,10 @@ export function Nav() {
         </Link>
 
         <nav className="hidden md:flex items-center gap-1">
-          <Link href="/#how-it-works" className="px-3 py-2 text-sm text-muted hover:text-ink transition rounded-lg hover:bg-white/60">How it works</Link>
-          <Link href="/#faq" className="px-3 py-2 text-sm text-muted hover:text-ink transition rounded-lg hover:bg-white/60">FAQ</Link>
+          <Link href="/#how-it-works" className="px-3 py-2 text-sm text-muted hover:text-ink transition rounded-xl hover:bg-white/60">How it works</Link>
+          <Link href="/#faq" className="px-3 py-2 text-sm text-muted hover:text-ink transition rounded-xl hover:bg-white/60">FAQ</Link>
           {user && (
-            <Link href="/dashboard" className={`px-3 py-2 text-sm transition rounded-lg hover:bg-white/60 ${pathname === "/dashboard" ? "text-ink font-medium bg-white/60" : "text-muted hover:text-ink"}`}>
+            <Link href="/dashboard" className={`px-3 py-2 text-sm transition rounded-xl hover:bg-white/60 ${pathname === "/dashboard" ? "text-ink font-medium bg-white/70 shadow-soft" : "text-muted hover:text-ink"}`}>
               My orders
             </Link>
           )}
@@ -59,13 +60,13 @@ export function Nav() {
           )}
         </div>
 
-        <button className="md:hidden p-2.5 rounded-xl text-muted hover:text-ink hover:bg-white/70" onClick={() => setOpen((v) => !v)} aria-label="Toggle menu">
+        <button className="md:hidden p-2.5 rounded-xl text-muted hover:text-ink hover:bg-white/70 transition" onClick={() => setOpen((v) => !v)} aria-label="Toggle menu">
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
 
       {open && (
-        <div className="md:hidden border-t border-white/60 bg-white/75 backdrop-blur-xl">
+        <div className="md:hidden border-t border-white/60 bg-white/70 backdrop-blur-2xl animate-fade-in">
           <div className="container-page py-4 flex flex-col gap-1 safe-bottom">
             <Link href="/#how-it-works" onClick={close} className="px-3 py-3 text-sm text-muted hover:text-ink rounded-xl hover:bg-white/70">How it works</Link>
             <Link href="/#faq" onClick={close} className="px-3 py-3 text-sm text-muted hover:text-ink rounded-xl hover:bg-white/70">FAQ</Link>

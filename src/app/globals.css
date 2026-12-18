@@ -3,7 +3,7 @@
 @tailwind utilities;
 
 :root {
-  --bg: #F6F9FF;
+  --bg: #EEF4FF;
   --ink: #0F172A;
 }
 
@@ -22,70 +22,105 @@ body {
   position: relative;
   isolation: isolate;
   overflow-x: clip;
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(147,197,253,0.45), transparent 60%),
+    radial-gradient(900px 500px at 90% 10%, rgba(196,181,253,0.28), transparent 60%),
+    linear-gradient(180deg, #F7FAFF 0%, #EDF3FF 100%);
 }
 .app-bg::before,
 .app-bg::after {
   content: "";
   position: fixed;
   inset: auto;
-  width: 38rem;
-  height: 38rem;
   border-radius: 9999px;
-  filter: blur(70px);
-  opacity: 0.55;
+  filter: blur(80px);
+  opacity: 0.7;
   pointer-events: none;
   z-index: -1;
 }
 .app-bg::before {
-  top: -8rem;
-  left: -8rem;
-  background: radial-gradient(circle at 30% 30%, #93C5FD 0%, #BFDBFE 35%, transparent 72%);
+  top: -6rem;
+  left: -6rem;
+  width: 28rem;
+  height: 28rem;
+  background: radial-gradient(circle at 30% 30%, #A5D8FF 0%, #C7D2FE 45%, transparent 72%);
 }
 .app-bg::after {
-  right: -10rem;
-  top: 20rem;
-  background: radial-gradient(circle at 30% 30%, #C7D2FE 0%, #DBEAFE 35%, transparent 72%);
+  right: -8rem;
+  top: 28rem;
+  width: 32rem;
+  height: 32rem;
+  background: radial-gradient(circle at 30% 30%, #BFDBFE 0%, #DDD6FE 40%, transparent 72%);
 }
 
 @layer components {
   .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
   .card {
-    @apply rounded-2xl border border-white/70 bg-white/70 shadow-card backdrop-blur-xl;
+    @apply rounded-3xl border border-white/70 bg-white/55 shadow-card backdrop-blur-2xl;
+    box-shadow:
+      0 1px 0 rgba(255,255,255,0.8) inset,
+      0 10px 30px rgba(15, 23, 42, 0.06),
+      0 2px 8px rgba(15, 23, 42, 0.04);
   }
   .card-solid { @apply bg-white border border-border rounded-2xl shadow-card; }
   .glass {
-    @apply border border-white/60 bg-white/55 backdrop-blur-xl shadow-card;
+    @apply border border-white/60 bg-white/45 backdrop-blur-2xl shadow-card;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.85) inset, 0 10px 30px rgba(15,23,42,0.06);
   }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.98]; }
-  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark shadow-soft; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22); }
-  .btn-secondary { @apply btn bg-white/70 text-ink border border-white/80 hover:bg-white backdrop-blur; }
-  .btn-ghost { @apply btn bg-transparent text-muted hover:bg-white/70 hover:text-ink; }
-  .input { @apply w-full rounded-xl border border-slate-200/80 bg-white/80 px-4 py-3 text-sm text-ink placeholder:text-slate-400 outline-none transition focus:border-brand focus:ring-4 focus:ring-blue-100/80 backdrop-blur; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.985]; }
+  .btn-primary {
+    @apply btn text-white;
+    background: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+    box-shadow: 0 10px 24px rgba(37, 99, 235, 0.28), 0 1px 0 rgba(255,255,255,0.25) inset;
+  }
+  .btn-primary:hover { filter: brightness(0.98); transform: translateY(-1px); }
+  .btn-secondary {
+    @apply btn text-ink border border-white/80 bg-white/60 backdrop-blur-xl;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset, 0 4px 14px rgba(15,23,42,0.04);
+  }
+  .btn-secondary:hover { @apply bg-white/80; }
+  .btn-ghost { @apply btn bg-transparent text-muted hover:bg-white/60 hover:text-ink; }
+  .input {
+    @apply w-full rounded-2xl border border-white/80 bg-white/65 px-4 py-3.5 text-sm text-ink placeholder:text-slate-400 outline-none transition backdrop-blur-xl;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.9) inset;
+  }
+  .input:focus { @apply border-blue-200 ring-4 ring-blue-100/80; }
   .label { @apply block text-sm font-medium text-ink mb-1.5; }
   .muted { @apply text-sm text-muted; }
-  .surface-soft { @apply rounded-2xl border border-white/70 bg-white/55 backdrop-blur-xl; }
+  .surface-soft {
+    @apply rounded-3xl border border-white/70 bg-white/45 backdrop-blur-2xl;
+    box-shadow: 0 1px 0 rgba(255,255,255,0.85) inset, 0 10px 30px rgba(15,23,42,0.05);
+  }
+  .premium-ring { box-shadow: 0 0 0 1px rgba(255,255,255,0.7), 0 10px 30px rgba(37,99,235,0.08); }
 }
 
 /* Smooth reveal animations */
 @keyframes fadeUp {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(12px); }
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes fadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.animate-fade-up { animation: fadeUp .45s ease-out both; }
-.animate-fade-in { animation: fadeIn .35s ease-out both; }
-.stagger-1 { animation-delay: .05s; }
-.stagger-2 { animation-delay: .1s; }
-.stagger-3 { animation-delay: .15s; }
-.stagger-4 { animation-delay: .2s; }
+@keyframes floatIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.animate-fade-up { animation: fadeUp .5s cubic-bezier(.2,.8,.2,1) both; }
+.animate-fade-in { animation: fadeIn .4s ease-out both; }
+.animate-float-in { animation: floatIn .55s cubic-bezier(.2,.8,.2,1) both; }
+.stagger-1 { animation-delay: .06s; }
+.stagger-2 { animation-delay: .12s; }
+.stagger-3 { animation-delay: .18s; }
+.stagger-4 { animation-delay: .24s; }
 
 /* Interactive polish */
-.card, .surface-soft { transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease; }
-.card:hover { transform: translateY(-1px); }
+.card, .surface-soft { transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease, border-color .25s ease; }
+.card:hover { transform: translateY(-2px); box-shadow: 0 1px 0 rgba(255,255,255,0.85) inset, 0 16px 40px rgba(15,23,42,0.09), 0 4px 10px rgba(15,23,42,0.04); }
 a, button { -webkit-tap-highlight-color: transparent; }
+
+::selection { background: rgba(37,99,235,0.15); }
 
 @supports (padding: max(0px)) {
   .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
