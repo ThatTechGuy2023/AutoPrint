@@ -9,6 +9,7 @@ import {
   Smartphone,
   ChevronDown,
   Printer,
+  Sparkles,
 } from "lucide-react";
 import { getPublicSettings } from "@/lib/config";
 
@@ -41,29 +42,29 @@ export default function HomePage() {
   return (
     <div>
       {/* Hero */}
-      <section className="container-page pt-14 pb-16 sm:pt-20 sm:pb-24">
-        <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
+      <section className="container-page pt-10 pb-14 sm:pt-20 sm:pb-24">
+        <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-medium text-brand mb-6">
-              <span className="h-1.5 w-1.5 rounded-full bg-brand" />
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/60 backdrop-blur px-3.5 py-1.5 text-xs font-medium text-brand mb-6 shadow-soft">
+              <Sparkles size={13} className="text-brand" />
               Campus self-service printing
             </div>
-            <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-ink leading-[1.1] max-w-xl">
+            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-ink leading-[1.05] max-w-xl">
               Print your documents.
-              <span className="text-brand"> Skip the queue.</span>
+              <span className="block text-brand">Skip the queue.</span>
             </h1>
             <p className="mt-5 text-base sm:text-lg text-muted leading-7 max-w-lg">
               Scan the kiosk QR code, upload your PDF, pay, and collect your prints with a one-time code. No waiting, no back-and-forth.
             </p>
             <div className="mt-8 flex flex-col sm:flex-row gap-3">
-              <Link href="/upload" className="btn-primary px-6 py-3.5 text-base">
+              <Link href="/upload" className="btn-primary px-6 py-3.5 text-base w-full sm:w-auto">
                 Start Printing <ArrowRight size={18} />
               </Link>
-              <a href="#how-it-works" className="btn-secondary px-6 py-3.5 text-base">
+              <a href="#how-it-works" className="btn-secondary px-6 py-3.5 text-base w-full sm:w-auto">
                 See how it works
               </a>
             </div>
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
+            <div className="mt-8 grid grid-cols-1 sm:flex sm:flex-wrap gap-x-6 gap-y-3 text-sm text-muted">
               <span className="flex items-center gap-2"><ShieldCheck size={16} className="text-brand" /> Secure OTP pickup</span>
               <span className="flex items-center gap-2"><Clock size={16} className="text-brand" /> Ready in minutes</span>
               <span className="flex items-center gap-2"><Smartphone size={16} className="text-brand" /> Built for mobile</span>
@@ -71,31 +72,32 @@ export default function HomePage() {
           </div>
 
           <div className="relative">
-            <div className="card p-6 sm:p-8 max-w-lg mx-auto lg:ml-auto">
-              <div className="flex items-center justify-between mb-6">
-                <div>
+            <div className="absolute -inset-4 bg-gradient-to-br from-blue-200/40 via-white/0 to-indigo-200/40 rounded-[2rem] blur-2xl pointer-events-none" />
+            <div className="card relative p-5 sm:p-8 max-w-lg mx-auto lg:ml-auto">
+              <div className="flex items-center justify-between mb-6 gap-4">
+                <div className="min-w-0">
                   <p className="text-sm text-muted">Print job</p>
-                  <p className="text-lg font-semibold text-ink">Lecture-Notes.pdf</p>
+                  <p className="text-lg font-semibold text-ink truncate">Lecture-Notes.pdf</p>
                 </div>
-                <div className="h-11 w-11 rounded-xl bg-brand-light flex items-center justify-center text-brand">
+                <div className="h-12 w-12 rounded-2xl bg-brand-light border border-blue-100 flex items-center justify-center text-brand shrink-0">
                   <Printer size={20} />
                 </div>
               </div>
               <div className="space-y-3 text-sm">
-                <div className="flex justify-between py-2 border-b border-slate-100">
+                <div className="flex justify-between py-2 border-b border-slate-200/70">
                   <span className="text-muted">Pages</span><span className="font-medium text-ink">12 pages</span>
                 </div>
-                <div className="flex justify-between py-2 border-b border-slate-100">
+                <div className="flex justify-between py-2 border-b border-slate-200/70">
                   <span className="text-muted">Copies</span><span className="font-medium text-ink">2 copies</span>
                 </div>
-                <div className="flex justify-between py-2 border-b border-slate-100">
-                  <span className="text-muted">Mode</span><span className="font-medium text-ink">A4 • B&W • Single-sided</span>
+                <div className="flex justify-between py-2 border-b border-slate-200/70 gap-4">
+                  <span className="text-muted">Mode</span><span className="font-medium text-ink text-right">A4 · B&W · Single-sided</span>
                 </div>
                 <div className="flex justify-between py-2">
-                  <span className="text-muted">Total</span><span className="font-semibold text-ink">₦{(24 * settings.pricePerPage).toLocaleString("en-NG")}</span>
+                  <span className="text-muted">Total</span><span className="font-semibold text-ink">NGN {(24 * settings.pricePerPage).toLocaleString("en-NG")}</span>
                 </div>
               </div>
-              <div className="mt-6 rounded-xl bg-slate-50 border border-slate-100 p-4 flex items-center justify-between">
+              <div className="mt-6 rounded-2xl bg-white/70 border border-white/80 p-4 flex items-center justify-between gap-4 backdrop-blur">
                 <div>
                   <p className="text-xs text-muted uppercase tracking-wide">Collection code</p>
                   <p className="text-2xl font-semibold tracking-[0.2em] text-ink mt-1">482913</p>
@@ -111,21 +113,21 @@ export default function HomePage() {
       </section>
 
       {/* How it works */}
-      <section id="how-it-works" className="bg-white border-y border-border">
-        <div className="container-page py-16 sm:py-20">
+      <section id="how-it-works" className="container-page pb-10 sm:pb-16">
+        <div className="surface-soft p-6 sm:p-10">
           <div className="max-w-2xl">
             <p className="text-sm font-semibold text-brand mb-2">How it works</p>
             <h2 className="text-3xl font-semibold tracking-tight text-ink">Three steps to your printed document.</h2>
             <p className="mt-3 text-muted leading-7">Designed for the campus rush. Start on your phone, finish at the kiosk.</p>
           </div>
-          <div className="mt-10 grid gap-6 md:grid-cols-3">
+          <div className="mt-8 grid gap-4 md:grid-cols-3">
             {[
               { icon: Upload, title: "1. Upload your document", desc: "Select a PDF from your phone or laptop. We’ll show the page count and a preview before you pay." },
               { icon: CreditCard, title: "2. Pay securely", desc: "Review your print settings and total cost. Complete the test payment to confirm your job." },
               { icon: KeyRound, title: "3. Collect using your OTP", desc: "Get a one-time code and enter it at the AutoPrint kiosk. Your document prints when you’re there." },
             ].map((s) => (
-              <div key={s.title} className="rounded-2xl border border-border bg-bg p-6">
-                <div className="h-11 w-11 rounded-xl bg-white border border-border flex items-center justify-center text-brand mb-4">
+              <div key={s.title} className="rounded-2xl border border-white/70 bg-white/60 p-5 sm:p-6 backdrop-blur">
+                <div className="h-11 w-11 rounded-xl bg-white border border-blue-100 flex items-center justify-center text-brand mb-4 shadow-soft">
                   <s.icon size={20} />
                 </div>
                 <h3 className="text-base font-semibold text-ink mb-2">{s.title}</h3>
@@ -137,8 +139,8 @@ export default function HomePage() {
       </section>
 
       {/* Benefits */}
-      <section className="container-page py-16 sm:py-20">
-        <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
+      <section className="container-page py-10 sm:py-16">
+        <div className="grid gap-8 lg:grid-cols-2 lg:items-start">
           <div>
             <p className="text-sm font-semibold text-brand mb-2">Why AutoPrint</p>
             <h2 className="text-3xl font-semibold tracking-tight text-ink">Built for busy students.</h2>
@@ -148,7 +150,7 @@ export default function HomePage() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             {[
-              { title: "Clear pricing", desc: `See the total before you pay. Prototype price: ₦${settings.pricePerPage} per page.` },
+              { title: "Clear pricing", desc: `See the total before you pay. Prototype price: NGN ${settings.pricePerPage} per page.` },
               { title: "Private pickup", desc: "Your one-time OTP links the job to you at the kiosk." },
               { title: "Mobile-first", desc: "Works smoothly on the phone you scanned the QR code with." },
               { title: "Job tracking", desc: "See your order status and history from your dashboard." },
@@ -163,13 +165,13 @@ export default function HomePage() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="bg-white border-y border-border">
-        <div className="container-page py-16 sm:py-20">
-          <div className="max-w-2xl mb-10">
+      <section id="faq" className="container-page pb-10 sm:pb-16">
+        <div className="surface-soft p-6 sm:p-10">
+          <div className="max-w-2xl mb-8">
             <p className="text-sm font-semibold text-brand mb-2">FAQ</p>
             <h2 className="text-3xl font-semibold tracking-tight text-ink">Common questions.</h2>
           </div>
-          <div className="max-w-3xl divide-y divide-border rounded-2xl border border-border bg-bg">
+          <div className="max-w-3xl divide-y divide-slate-200/70 rounded-2xl border border-white/70 bg-white/55 backdrop-blur">
             {faqs.map((f) => (
               <details key={f.q} className="group px-5 py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">
@@ -184,8 +186,8 @@ export default function HomePage() {
       </section>
 
       {/* Support / CTA */}
-      <section id="support" className="container-page py-16 sm:py-20">
-        <div className="card p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <section id="support" className="container-page pb-16 sm:pb-20">
+        <div className="card p-6 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
           <div>
             <h2 className="text-2xl font-semibold tracking-tight text-ink">Ready to print?</h2>
             <p className="mt-2 text-muted leading-7 max-w-xl">
@@ -193,7 +195,7 @@ export default function HomePage() {
               <a href={`mailto:${settings.supportEmail}`} className="text-brand hover:underline">{settings.supportEmail}</a>.
             </p>
           </div>
-          <Link href="/upload" className="btn-primary px-6 py-3.5 shrink-0">
+          <Link href="/upload" className="btn-primary px-6 py-3.5 shrink-0 w-full md:w-auto">
             Start Printing <ArrowRight size={18} />
           </Link>
         </div>

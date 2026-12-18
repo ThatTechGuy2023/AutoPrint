@@ -5,11 +5,11 @@ import { getPublicSettings, APP_NAME } from "@/lib/config";
 export function Footer() {
   const settings = getPublicSettings();
   return (
-    <footer className="border-t border-border bg-white">
+    <footer className="border-t border-white/60 bg-white/45 backdrop-blur-xl">
       <div className="container-page py-10 grid gap-8 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2.5 mb-3">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white shadow-soft">
               <Printer size={16} />
             </div>
             <span className="font-semibold text-ink">{APP_NAME}</span>
@@ -32,13 +32,13 @@ export function Footer() {
           <a href={`mailto:${settings.supportEmail}`} className="text-sm text-brand hover:underline">
             {settings.supportEmail}
           </a>
-          <p className="text-xs text-muted mt-4">Prototype pricing: ₦{settings.pricePerPage}/page (configurable).</p>
+          <p className="text-xs text-muted mt-4">Prototype pricing: NGN {settings.pricePerPage}/page (configurable).</p>
         </div>
       </div>
-      <div className="border-t border-border">
+      <div className="border-t border-white/60">
         <div className="container-page py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted">
           <span>© {new Date().getFullYear()} {APP_NAME}. Built for campus printing.</span>
-          <span>Secure OTP collection • PDF only • Mobile-first</span>
+          <span>Secure OTP collection · PDF only · Mobile-first</span>
         </div>
       </div>
     </footer>

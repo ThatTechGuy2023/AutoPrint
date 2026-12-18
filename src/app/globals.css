@@ -1,10 +1,10 @@
-@tailwind base;
+﻿@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  --bg: #F8FAFC;
-  --ink: #111827;
+  --bg: #F6F9FF;
+  --ink: #0F172A;
 }
 
 html { scroll-behavior: smooth; }
@@ -13,16 +13,58 @@ body {
   color: var(--ink);
   font-family: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+
+/* Ambient background */
+.app-bg {
+  position: relative;
+  isolation: isolate;
+}
+.app-bg::before,
+.app-bg::after {
+  content: "";
+  position: fixed;
+  inset: auto;
+  width: 38rem;
+  height: 38rem;
+  border-radius: 9999px;
+  filter: blur(70px);
+  opacity: 0.55;
+  pointer-events: none;
+  z-index: -1;
+}
+.app-bg::before {
+  top: -8rem;
+  left: -8rem;
+  background: radial-gradient(circle at 30% 30%, #93C5FD 0%, #BFDBFE 35%, transparent 72%);
+}
+.app-bg::after {
+  right: -10rem;
+  top: 20rem;
+  background: radial-gradient(circle at 30% 30%, #C7D2FE 0%, #DBEAFE 35%, transparent 72%);
 }
 
 @layer components {
   .container-page { @apply mx-auto w-full max-w-6xl px-4 sm:px-6; }
-  .card { @apply bg-white border border-border rounded-2xl shadow-card; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-150 disabled:opacity-60 disabled:cursor-not-allowed; }
-  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark shadow-soft; }
-  .btn-secondary { @apply btn bg-white text-ink border border-border hover:bg-slate-50; }
-  .btn-ghost { @apply btn bg-transparent text-muted hover:bg-slate-100 hover:text-ink; }
-  .input { @apply w-full rounded-xl border border-border bg-white px-4 py-3 text-sm text-ink placeholder:text-slate-400 outline-none transition focus:border-brand focus:ring-4 focus:ring-blue-50; }
+  .card {
+    @apply rounded-2xl border border-white/70 bg-white/70 shadow-card backdrop-blur-xl;
+  }
+  .card-solid { @apply bg-white border border-border rounded-2xl shadow-card; }
+  .glass {
+    @apply border border-white/60 bg-white/55 backdrop-blur-xl shadow-card;
+  }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed active:scale-[0.99]; }
+  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-dark shadow-soft; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.22); }
+  .btn-secondary { @apply btn bg-white/70 text-ink border border-white/80 hover:bg-white backdrop-blur; }
+  .btn-ghost { @apply btn bg-transparent text-muted hover:bg-white/70 hover:text-ink; }
+  .input { @apply w-full rounded-xl border border-slate-200/80 bg-white/80 px-4 py-3 text-sm text-ink placeholder:text-slate-400 outline-none transition focus:border-brand focus:ring-4 focus:ring-blue-100/80 backdrop-blur; }
   .label { @apply block text-sm font-medium text-ink mb-1.5; }
   .muted { @apply text-sm text-muted; }
+  .surface-soft { @apply rounded-2xl border border-white/70 bg-white/55 backdrop-blur-xl; }
+}
+
+@supports (padding: max(0px)) {
+  .safe-bottom { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
 }

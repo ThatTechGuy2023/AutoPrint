@@ -14,27 +14,27 @@ export function Nav() {
   const close = () => setOpen(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/80 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-white/60 bg-white/55 backdrop-blur-xl">
       <div className="container-page flex h-16 items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2.5" onClick={close}>
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white shadow-soft">
+        <Link href="/" className="flex items-center gap-2.5 min-w-0" onClick={close}>
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-brand text-white shadow-soft ring-1 ring-white/40">
             <Printer size={18} />
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0">
             <span className="text-lg font-semibold tracking-tight text-ink">AutoPrint</span>
             {isDemo && (
-              <span className="hidden sm:inline-flex rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 border border-amber-200">
-                Demo mode
+              <span className="hidden sm:inline-flex rounded-full bg-amber-50/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-700 border border-amber-200/80">
+                Demo
               </span>
             )}
           </div>
         </Link>
 
         <nav className="hidden md:flex items-center gap-1">
-          <Link href="/#how-it-works" className="px-3 py-2 text-sm text-muted hover:text-ink transition">How it works</Link>
-          <Link href="/#faq" className="px-3 py-2 text-sm text-muted hover:text-ink transition">FAQ</Link>
+          <Link href="/#how-it-works" className="px-3 py-2 text-sm text-muted hover:text-ink transition rounded-lg hover:bg-white/60">How it works</Link>
+          <Link href="/#faq" className="px-3 py-2 text-sm text-muted hover:text-ink transition rounded-lg hover:bg-white/60">FAQ</Link>
           {user && (
-            <Link href="/dashboard" className={`px-3 py-2 text-sm transition ${pathname === "/dashboard" ? "text-ink font-medium" : "text-muted hover:text-ink"}`}>
+            <Link href="/dashboard" className={`px-3 py-2 text-sm transition rounded-lg hover:bg-white/60 ${pathname === "/dashboard" ? "text-ink font-medium bg-white/60" : "text-muted hover:text-ink"}`}>
               My orders
             </Link>
           )}
@@ -55,29 +55,29 @@ export function Nav() {
               <Link href="/upload" className="btn-primary px-4 py-2.5">Start Printing</Link>
             </>
           ) : (
-            <div className="h-9 w-24 rounded-xl bg-slate-100 animate-pulse" />
+            <div className="h-9 w-24 rounded-xl bg-white/60 animate-pulse" />
           )}
         </div>
 
-        <button className="md:hidden p-2 text-muted hover:text-ink" onClick={() => setOpen((v) => !v)} aria-label="Toggle menu">
+        <button className="md:hidden p-2.5 rounded-xl text-muted hover:text-ink hover:bg-white/70" onClick={() => setOpen((v) => !v)} aria-label="Toggle menu">
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
 
       {open && (
-        <div className="md:hidden border-t border-border bg-white">
-          <div className="container-page py-4 flex flex-col gap-1">
-            <Link href="/#how-it-works" onClick={close} className="px-2 py-2.5 text-sm text-muted hover:text-ink">How it works</Link>
-            <Link href="/#faq" onClick={close} className="px-2 py-2.5 text-sm text-muted hover:text-ink">FAQ</Link>
+        <div className="md:hidden border-t border-white/60 bg-white/75 backdrop-blur-xl">
+          <div className="container-page py-4 flex flex-col gap-1 safe-bottom">
+            <Link href="/#how-it-works" onClick={close} className="px-3 py-3 text-sm text-muted hover:text-ink rounded-xl hover:bg-white/70">How it works</Link>
+            <Link href="/#faq" onClick={close} className="px-3 py-3 text-sm text-muted hover:text-ink rounded-xl hover:bg-white/70">FAQ</Link>
             {user && (
-              <Link href="/dashboard" onClick={close} className="px-2 py-2.5 text-sm text-muted hover:text-ink flex items-center gap-2">
+              <Link href="/dashboard" onClick={close} className="px-3 py-3 text-sm text-muted hover:text-ink rounded-xl hover:bg-white/70 flex items-center gap-2">
                 <LayoutDashboard size={16} /> My orders
               </Link>
             )}
-            <div className="border-t border-border mt-2 pt-3 flex flex-col gap-2">
+            <div className="border-t border-slate-200/70 mt-2 pt-3 flex flex-col gap-2">
               {!loading && user ? (
                 <>
-                  <div className="px-2 py-1 text-sm text-muted">Signed in as <span className="text-ink font-medium">{user.fullName}</span></div>
+                  <div className="px-3 py-1 text-sm text-muted">Signed in as <span className="text-ink font-medium">{user.fullName}</span></div>
                   <Link href="/upload" onClick={close} className="btn-primary w-full">Start Printing</Link>
                   <button onClick={() => { logout(); close(); }} className="btn-secondary w-full">Sign out</button>
                 </>
@@ -88,7 +88,7 @@ export function Nav() {
                 </>
               )}
             </div>
-            {isDemo && <p className="px-2 pt-2 text-xs text-amber-700">Demo mode: data is stored locally on this device.</p>}
+            {isDemo && <p className="px-3 pt-2 text-xs text-amber-700">Demo mode: data is stored locally on this device.</p>}
           </div>
         </div>
       )}
