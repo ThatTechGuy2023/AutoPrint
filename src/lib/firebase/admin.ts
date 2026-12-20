@@ -43,6 +43,7 @@ export async function getAdminApp(): Promise<App> {
   if (!serviceAccount) {
     throw new Error("Firebase Admin is not configured. Set FIREBASE_SERVICE_ACCOUNT_KEY or FIREBASE_PROJECT_ID/FIREBASE_CLIENT_EMAIL/FIREBASE_PRIVATE_KEY.");
   }
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   _app = initializeApp({ credential: cert(serviceAccount as any) });
   return _app;
 }

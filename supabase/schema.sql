@@ -25,12 +25,18 @@ create table if not exists public.print_jobs (
   otp_expiry timestamptz,
   otp_attempts integer not null default 0,
   otp_redeemed_at timestamptz,
+  print_phase text,
+  printer_status text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 
 create index if not exists print_jobs_user_id_created_at_idx on public.print_jobs (user_id, created_at desc);
 create index if not exists print_jobs_paid_lookup_idx on public.print_jobs (payment_status, otp_redeemed_at);
+
+-- Additive migration for existing installations (safe to re-run).
+alter table public.print_jobs add column if not exists print_phase text;
+alter table public.print_jobs add column if not exists printer_status text;
 
 -- RLS: server uses service role key (bypasses RLS). Keep RLS enabled for safety.
 alter table public.print_jobs enable row level security;

@@ -5,6 +5,7 @@ import { getSupabase } from "../supabase/client";
 import { getFirebase } from "../firebase/client";
 import { DEMO_MODE, isSupabaseConfigured, isFirebaseConfigured } from "../config";
 import type { User as FirebaseUser } from "firebase/auth";
+import type { User as SupabaseUser } from "@supabase/supabase-js";
 import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
@@ -66,7 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (isSupabaseConfigured()) {
       const supabase = getSupabase();
       if (!supabase) { setLoading(false); return; }
-      const map = (sUser: any): AppUser => ({
+      const map = (sUser: SupabaseUser): AppUser => ({
         uid: sUser.id,
         email: sUser.email || "",
         fullName: sUser.user_metadata?.full_name || sUser.user_metadata?.name || sUser.email?.split("@")[0] || "Student",

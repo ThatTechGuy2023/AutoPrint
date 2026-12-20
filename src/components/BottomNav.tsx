@@ -14,6 +14,7 @@ const items = [
 export function BottomNav() {
   const pathname = usePathname();
   const { user } = useAuth();
+  if (pathname.startsWith("/kiosk")) return null;
 
   return (
     <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 px-4 pb-2 safe-bottom pointer-events-none">

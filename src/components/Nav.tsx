@@ -12,6 +12,7 @@ export function Nav() {
   const pathname = usePathname();
 
   const close = () => setOpen(false);
+  if (pathname.startsWith("/kiosk")) return null;
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/50 bg-white/45 backdrop-blur-2xl supports-[backdrop-filter]:bg-white/40">

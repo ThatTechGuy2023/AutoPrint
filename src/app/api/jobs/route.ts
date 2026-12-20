@@ -65,6 +65,8 @@ export async function POST(req: NextRequest) {
     otpExpiry: null,
     otpAttempts: 0,
     otpRedeemedAt: null,
+    printPhase: null,
+    printerStatus: null,
     createdAt: now,
     updatedAt: now,
   };

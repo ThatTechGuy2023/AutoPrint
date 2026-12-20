@@ -1,16 +1,16 @@
 import { isSupabaseAdminConfigured, getSupabaseAdmin } from "@/lib/supabase/admin";
 import { isFirebaseAdminConfigured, getAdminDb } from "@/lib/firebase/admin";
-import { demoCreateJob, demoGetJob, demoGetJobsByUser, demoGetPaidJobsForOtpLookup, demoUpdateJob } from "@/lib/demo/store";
+import { demoCreateJob, demoGetAllJobs, demoGetJob, demoGetJobsByUser, demoGetPaidJobsForOtpLookup, demoUpdateJob } from "@/lib/demo/store";
 import type { PrintJob } from "@/lib/types";
 
 const COLLECTION = "printJobs";
 const TABLE = "print_jobs";
 
-function useSupabase() { return isSupabaseAdminConfigured(); }
-function useFirestore() { return !useSupabase() && isFirebaseAdminConfigured(); }
+function shouldUseSupabase() { return isSupabaseAdminConfigured(); }
+function shouldUseFirestore() { return !shouldUseSupabase() && isFirebaseAdminConfigured(); }
 
 function toRow(job: PrintJob) {
-  return {
+  const row: Record<string, unknown> = {
     job_id: job.jobId,
     user_id: job.userId,
     kiosk_id: job.kioskId,
@@ -37,8 +37,18 @@ function toRow(job: PrintJob) {
     created_at: job.createdAt,
     updated_at: job.updatedAt,
   };
+
+  // Additive columns are only written when used. This keeps the existing
+  // student flow working until the Supabase migration in schema.sql is run.
+  if (job.printPhase != null || job.printerStatus != null) {
+    row.print_phase = job.printPhase ?? null;
+    row.printer_status = job.printerStatus ?? null;
+  }
+  return row;
 }
 
+// Supabase rows are schema-defined; a narrow cast keeps this adapter simple.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 function fromRow(row: any): PrintJob {
   return {
     jobId: row.job_id,
@@ -64,18 +74,20 @@ function fromRow(row: any): PrintJob {
     otpExpiry: row.otp_expiry ?? null,
     otpAttempts: row.otp_attempts ?? 0,
     otpRedeemedAt: row.otp_redeemed_at ?? null,
+    printPhase: row.print_phase ?? null,
+    printerStatus: row.printer_status ?? null,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   };
 }
 
 export async function getJobsByUser(userId: string): Promise<PrintJob[]> {
-  if (useSupabase()) {
+  if (shouldUseSupabase()) {
     const { data, error } = await getSupabaseAdmin().from(TABLE).select("*").eq("user_id", userId).order("created_at", { ascending: false });
     if (error) throw new Error(error.message);
     return (data || []).map(fromRow);
   }
-  if (useFirestore()) {
+  if (shouldUseFirestore()) {
     const db = await getAdminDb();
     const snap = await db.collection(COLLECTION).where("userId", "==", userId).orderBy("createdAt", "desc").get();
     return snap.docs.map((d) => d.data() as PrintJob);
@@ -84,12 +96,12 @@ export async function getJobsByUser(userId: string): Promise<PrintJob[]> {
 }
 
 export async function getJob(jobId: string): Promise<PrintJob | null> {
-  if (useSupabase()) {
+  if (shouldUseSupabase()) {
     const { data, error } = await getSupabaseAdmin().from(TABLE).select("*").eq("job_id", jobId).maybeSingle();
     if (error) throw new Error(error.message);
     return data ? fromRow(data) : null;
   }
-  if (useFirestore()) {
+  if (shouldUseFirestore()) {
     const db = await getAdminDb();
     const doc = await db.collection(COLLECTION).doc(jobId).get();
     return doc.exists ? (doc.data() as PrintJob) : null;
@@ -98,7 +110,7 @@ export async function getJob(jobId: string): Promise<PrintJob | null> {
 }
 
 export async function getPaidJobsForOtpLookup(): Promise<PrintJob[]> {
-  if (useSupabase()) {
+  if (shouldUseSupabase()) {
     const { data, error } = await getSupabaseAdmin()
       .from(TABLE)
       .select("*")
@@ -107,7 +119,7 @@ export async function getPaidJobsForOtpLookup(): Promise<PrintJob[]> {
     if (error) throw new Error(error.message);
     return (data || []).map(fromRow).filter((j) => j.otpHash && !j.otpRedeemedAt);
   }
-  if (useFirestore()) {
+  if (shouldUseFirestore()) {
     const db = await getAdminDb();
     const snap = await db.collection(COLLECTION).where("paymentStatus", "==", "paid").where("otpRedeemedAt", "==", null).get();
     return snap.docs.map((d) => d.data() as PrintJob).filter((j) => j.otpHash && !j.otpRedeemedAt);
@@ -115,13 +127,36 @@ export async function getPaidJobsForOtpLookup(): Promise<PrintJob[]> {
   return demoGetPaidJobsForOtpLookup();
 }
 
+export async function getQueuedPrintJobs(): Promise<PrintJob[]> {
+  if (shouldUseSupabase()) {
+    const { data, error } = await getSupabaseAdmin()
+      .from(TABLE)
+      .select("*")
+      .eq("payment_status", "paid")
+      .eq("job_status", "queued")
+      .order("updated_at", { ascending: true });
+    if (error) throw new Error(error.message);
+    return (data || []).map(fromRow).filter((j) => j.otpRedeemedAt && j.printPhase);
+  }
+  if (shouldUseFirestore()) {
+    const db = await getAdminDb();
+    const snap = await db
+      .collection(COLLECTION)
+      .where("paymentStatus", "==", "paid")
+      .where("jobStatus", "==", "queued")
+      .get();
+    return snap.docs.map((d) => d.data() as PrintJob).filter((j) => j.otpRedeemedAt && j.printPhase);
+  }
+  return demoGetAllJobs().filter((j) => j.paymentStatus === "paid" && j.jobStatus === "queued" && j.otpRedeemedAt && j.printPhase);
+}
+
 export async function createJob(job: PrintJob): Promise<PrintJob> {
-  if (useSupabase()) {
+  if (shouldUseSupabase()) {
     const { error } = await getSupabaseAdmin().from(TABLE).insert(toRow(job));
     if (error) throw new Error(error.message);
     return job;
   }
-  if (useFirestore()) {
+  if (shouldUseFirestore()) {
     const db = await getAdminDb();
     await db.collection(COLLECTION).doc(job.jobId).set(job);
     return job;
@@ -130,7 +165,7 @@ export async function createJob(job: PrintJob): Promise<PrintJob> {
 }
 
 export async function updateJob(jobId: string, patch: Partial<PrintJob>): Promise<PrintJob | null> {
-  if (useSupabase()) {
+  if (shouldUseSupabase()) {
     const existing = await getJob(jobId);
     if (!existing) return null;
     const updated = { ...existing, ...patch, updatedAt: new Date().toISOString() };
@@ -138,7 +173,7 @@ export async function updateJob(jobId: string, patch: Partial<PrintJob>): Promis
     if (error) throw new Error(error.message);
     return updated;
   }
-  if (useFirestore()) {
+  if (shouldUseFirestore()) {
     const db = await getAdminDb();
     const ref = db.collection(COLLECTION).doc(jobId);
     const doc = await ref.get();

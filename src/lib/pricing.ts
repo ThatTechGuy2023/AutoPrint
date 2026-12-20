@@ -29,10 +29,8 @@ export function computeTotalPrintedPages(input: {
     input.pageRangeStart,
     input.pageRangeEnd
   );
-  const sheetsPerCopy = input.duplex === "double" ? Math.ceil(pagesPerCopy / 2) : pagesPerCopy;
-  // Pricing is per printed page side in this prototype; duplex reduces sheets but we charge per page selected.
-  // We keep totalPrintedPages as billable pages (pages * copies) for clarity.
-  // Sheets are shown separately in UI.
+  // Pricing is per printed page side in this prototype; duplex reduces sheets
+  // but we charge per selected page. Sheets are shown separately in the UI.
   return pagesPerCopy * input.copies;
 }
 

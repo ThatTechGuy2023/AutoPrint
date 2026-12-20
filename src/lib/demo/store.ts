@@ -36,6 +36,10 @@ export function demoGetJobsByUser(userId: string): PrintJob[] {
   return db.jobs.filter((j) => j.userId === userId).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 }
 
+export function demoGetAllJobs(): PrintJob[] {
+  return readDb().jobs;
+}
+
 export function demoGetJob(jobId: string): PrintJob | null {
   const db = readDb();
   return db.jobs.find((j) => j.jobId === jobId) || null;

@@ -12,6 +12,13 @@ export type PaperSize = "A4";
 export type ColourMode = "bw"; // black & white only in v1
 export type DuplexMode = "single" | "double";
 export type PageRangeMode = "all" | "custom";
+export type PrintPhase =
+  | "received"
+  | "downloading"
+  | "submitted"
+  | "printing"
+  | "completed"
+  | "failed";
 
 export interface UserProfile {
   uid: string;
@@ -54,6 +61,8 @@ export interface PrintJob {
   otpExpiry: string | null;
   otpAttempts: number;
   otpRedeemedAt: string | null;
+  printPhase: PrintPhase | null;
+  printerStatus: string | null;
   createdAt: string;
   updatedAt: string;
 }

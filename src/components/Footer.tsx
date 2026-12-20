@@ -1,9 +1,14 @@
+"use client";
+
+import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Printer } from "lucide-react";
 import { getPublicSettings, APP_NAME } from "@/lib/config";
 
 export function Footer() {
+  const pathname = usePathname();
   const settings = getPublicSettings();
+  if (pathname.startsWith("/kiosk")) return null;
   return (
     <footer className="border-t border-white/50 bg-white/35 backdrop-blur-2xl pb-24 md:pb-0">
       <div className="container-page py-10 grid gap-8 md:grid-cols-3">
