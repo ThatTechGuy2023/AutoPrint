@@ -8,7 +8,8 @@ import { isBrowserKioskSession, toBrowserKioskJob } from "@/lib/server/kiosk";
  */
 export async function GET(req: NextRequest, ctx: { params: Promise<{ jobId: string }> }) {
   const { jobId } = await ctx.params;
-  const sessionAuthorized = isBrowserKioskSession(req, jobId);
+  const job = await getJob(jobId);
+  const sessionAuthorized = isBrowserKioskSession(req, jobId, job?.userId);
   const requiredKey = process.env.KIOSK_API_KEY;
   const keyAuthorized = requiredKey
     ? req.headers.get("x-kiosk-key") === requiredKey
@@ -17,8 +18,6 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ jobId: stri
   if (!sessionAuthorized && !keyAuthorized) {
     return NextResponse.json({ error: "Unauthorized kiosk." }, { status: 401 });
   }
-
-  const job = await getJob(jobId);
   if (!job) return NextResponse.json({ error: "Job not found." }, { status: 404 });
 
   return NextResponse.json({ ok: true, job: toBrowserKioskJob(job) }, {

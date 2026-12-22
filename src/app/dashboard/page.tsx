@@ -7,6 +7,7 @@ import { FileText, Plus, Loader2, Clock, CheckCircle2, AlertCircle, Printer, XCi
 import { useAuth } from "@/lib/auth/AuthContext";
 import { apiFetch } from "@/lib/client/api";
 import WalletPanel from "@/components/WalletPanel";
+import RfidPanel from "@/components/RfidPanel";
 import { formatNaira } from "@/lib/pricing";
 import type { PublicJob, JobStatus } from "@/lib/types";
 
@@ -92,6 +93,7 @@ export default function DashboardPage() {
         </div>
 
         <WalletPanel />
+        <RfidPanel />
 
         {error && <div className="mb-6 rounded-xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-700">{error}</div>}
 

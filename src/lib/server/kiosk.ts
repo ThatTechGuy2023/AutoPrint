@@ -14,9 +14,19 @@ export function isKioskAgentRequest(req: NextRequest): boolean {
   return process.env.NODE_ENV !== "production";
 }
 
-export function isBrowserKioskSession(req: NextRequest, jobId: string): boolean {
+export function isBrowserKioskSession(req: NextRequest, jobId: string, expectedUserId?: string): boolean {
   const session = verifyKioskSessionToken(req.cookies.get(KIOSK_SESSION_COOKIE)?.value);
-  return Boolean(session && session.j === jobId);
+  if (!session) return false;
+  // Card sessions identify the student only; the caller must pass the job owner
+  // so a tap can never authorise another student's job.
+  if (session.u) return Boolean(expectedUserId && session.u === expectedUserId);
+  return session.j === jobId;
+}
+
+/** Returns the student id if the request has a valid card kiosk session for that student. */
+export function getCardSessionUserId(req: NextRequest, expectedUserId: string): string | null {
+  const session = verifyKioskSessionToken(req.cookies.get(KIOSK_SESSION_COOKIE)?.value);
+  return session?.u && session.u === expectedUserId ? session.u : null;
 }
 
 /** Fields safe to return to the kiosk browser. Never includes storage paths, hashes or user identity. */

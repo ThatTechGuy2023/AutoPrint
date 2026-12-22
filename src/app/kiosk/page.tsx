@@ -1,11 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Printer, Delete, ArrowLeft, CheckCircle2, AlertTriangle, Loader2, FileText, Clock3, ShieldCheck } from "lucide-react";
+import { Printer, Delete, ArrowLeft, CheckCircle2, AlertTriangle, Loader2, FileText, Clock3, ShieldCheck, CreditCard, Wallet } from "lucide-react";
 import type { PrintPhase } from "@/lib/types";
 import { printerStatusMessage } from "@/lib/kiosk/status";
 
-type Screen = "welcome" | "otp" | "confirm" | "printing" | "completed" | "error";
+type Screen = "welcome" | "otp" | "card-scan" | "card-home" | "confirm" | "printing" | "completed" | "error";
+
+type CardWallet = { balanceKobo: number; reservedKobo: number; availableKobo: number; currency: string };
 
 type KioskJob = {
   jobId: string;
@@ -23,6 +25,9 @@ type KioskJob = {
   totalAmount?: number;
   jobStatus?: string;
   paymentStatus?: string;
+  paymentMethod?: string;
+  walletTransactionId?: string | null;
+  authorizedAt?: string | null;
   printPhase?: PrintPhase | null;
   printerStatus?: string | null;
   otpRedeemedAt?: string | null;
@@ -129,12 +134,18 @@ export default function KioskPage() {
   const [printPhase, setPrintPhase] = useState<PrintPhase>("received");
   const [printMessage, setPrintMessage] = useState(printerStatusMessage("waiting_for_agent"));
   const [errorState, setErrorState] = useState<ErrorState | null>(null);
+  const [cardName, setCardName] = useState("");
+  const [cardWallet, setCardWallet] = useState<CardWallet | null>(null);
+  const [cardJobs, setCardJobs] = useState<KioskJob[]>([]);
+  const [cardError, setCardError] = useState<string | null>(null);
+  const [cardBusy, setCardBusy] = useState(false);
   const idleTimer = useRef<number | null>(null);
   const completionTimer = useRef<number | null>(null);
   const otpRef = useRef(otp);
   const loadingRef = useRef(loading);
   const screenRef = useRef(screen);
   const printStartingRef = useRef(false);
+  const cardPollRef = useRef(false);
 
   useEffect(() => { otpRef.current = otp; }, [otp]);
   useEffect(() => { loadingRef.current = loading; }, [loading]);
@@ -148,6 +159,7 @@ export default function KioskPage() {
     otpRef.current = "";
     loadingRef.current = false;
     printStartingRef.current = false;
+    cardPollRef.current = false;
     screenRef.current = "welcome";
     setOtp("");
     setJob(null);
@@ -156,6 +168,11 @@ export default function KioskPage() {
     setPrintPhase("received");
     setPrintMessage(printerStatusMessage("waiting_for_agent"));
     setErrorState(null);
+    setCardName("");
+    setCardWallet(null);
+    setCardJobs([]);
+    setCardError(null);
+    setCardBusy(false);
     setScreen("welcome");
     clearSessionCookie();
   }, [clearSessionCookie]);
@@ -244,6 +261,89 @@ export default function KioskPage() {
     } finally {
       setLoading(false);
       loadingRef.current = false;
+    }
+  };
+
+  const startCardScan = () => {
+    setCardError(null);
+    setCardWallet(null);
+    setCardJobs([]);
+    setScreen("card-scan");
+  };
+
+  // Poll for a fresh one-time tap token produced by the Pi HID RFID reader.
+  useEffect(() => {
+    if (screen !== "card-scan") {
+      cardPollRef.current = false;
+      return;
+    }
+    cardPollRef.current = true;
+    let cancelled = false;
+    let inFlight = false;
+
+    const poll = async () => {
+      if (cancelled || !cardPollRef.current || inFlight) return;
+      inFlight = true;
+      try {
+        const tapRes = await apiRequest<{ ok?: boolean; tapToken?: string }>("/api/kiosk/rfid/tap?kioskId=kiosk-01");
+        if (!cancelled && tapRes.ok && tapRes.data.tapToken) {
+          inFlight = false;
+          setCardBusy(true);
+          const sessionRes = await apiRequest<{
+            error?: string;
+            displayName?: string;
+            wallet?: CardWallet;
+            eligibleJobs?: KioskJob[];
+          }>("/api/kiosk/session/tap", {
+            method: "POST",
+            body: JSON.stringify({ tapToken: tapRes.data.tapToken }),
+          });
+          if (cancelled) return;
+          if (sessionRes.ok && sessionRes.data.wallet) {
+            setCardName(sessionRes.data.displayName || "Student");
+            setCardWallet(sessionRes.data.wallet);
+            setCardJobs(sessionRes.data.eligibleJobs || []);
+            setCardError(null);
+            cardPollRef.current = false;
+            setScreen("card-home");
+            return;
+          }
+          setCardError(sessionRes.data.error || "Could not identify this card. Please tap again.");
+        }
+      } catch {
+        if (!cancelled) setCardError("Could not reach the kiosk service. Please try again.");
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    void poll();
+    const interval = window.setInterval(() => void poll(), 900);
+    return () => {
+      cancelled = true;
+      cardPollRef.current = false;
+      window.clearInterval(interval);
+    };
+  }, [screen]);
+
+  const payCardJobWithWallet = async (target: KioskJob) => {
+    setCardBusy(true);
+    setCardError(null);
+    try {
+      const res = await apiRequest<{ error?: string; job?: KioskJob }>("/api/kiosk/wallet/authorize", {
+        method: "POST",
+        body: JSON.stringify({ jobId: target.jobId }),
+      });
+      if (!res.ok || !res.data.job) {
+        setCardError(res.data.error || "Could not reserve wallet funds. Please try again.");
+        return;
+      }
+      setJob(res.data.job);
+      setScreen("confirm");
+    } catch {
+      setCardError("Network error. Please try again.");
+    } finally {
+      setCardBusy(false);
     }
   };
 
@@ -383,15 +483,21 @@ export default function KioskPage() {
             <p className="text-[#A1A1AA] text-sm tracking-[0.2em] uppercase mb-4">AutoPrint Kiosk</p>
             <h1 className="text-5xl font-semibold tracking-tight text-white">Welcome to AutoPrint</h1>
             <p className="mt-5 text-xl text-[#A1A1AA] max-w-2xl">Your documents, printed with ease.</p>
-            <div className="mt-9 flex flex-col items-center gap-5">
+            <div className="mt-9 flex flex-col items-center gap-4 w-full max-w-sm">
+              <button
+                onClick={startCardScan}
+                className="w-full px-10 py-5 rounded-2xl bg-[#8B5CF6] active:bg-[#7C3AED] active:scale-[0.99] transition text-white text-xl font-semibold shadow-[0_12px_30px_rgba(139,92,246,0.28)] inline-flex items-center justify-center gap-3"
+              >
+                <CreditCard size={24} /> Tap RFID Card
+              </button>
               <button
                 onClick={() => { setOtp(""); otpRef.current = ""; setOtpError(null); setScreen("otp"); }}
-                className="min-w-[260px] px-10 py-5 rounded-2xl bg-[#8B5CF6] active:bg-[#7C3AED] active:scale-[0.99] transition text-white text-xl font-semibold shadow-[0_12px_30px_rgba(139,92,246,0.28)]"
+                className="w-full px-10 py-4 rounded-2xl bg-[#1E1E1E] border border-[#333] active:bg-[#2A2A2A] transition text-white text-lg font-semibold"
               >
-                Start Printing
+                Enter Collection Code (OTP)
               </button>
               <p className="text-sm text-[#A1A1AA] max-w-md leading-6">
-                Have your 6-digit collection code ready. You’ll get it after paying on the AutoPrint website.
+                Tap your linked campus card to use your AutoPrint Wallet, or enter the 6-digit code you got after paying.
               </p>
             </div>
           </div>
@@ -466,6 +572,90 @@ export default function KioskPage() {
                 })}
               </div>
               <p className="mt-4 text-xs text-[#71717A] text-center leading-5">Touch keypad or use a physical keyboard.</p>
+            </div>
+          </div>
+        )}
+
+        {screen === "card-scan" && (
+          <div className="min-h-[560px] flex flex-col items-center justify-center text-center px-6 py-8">
+            <button onClick={resetAll} className="absolute top-4 left-4 inline-flex items-center gap-2 text-[#A1A1AA] active:text-white transition text-base px-3 py-3 min-h-[44px]">
+              <ArrowLeft size={18} /> Back
+            </button>
+            <div className="h-20 w-20 rounded-3xl bg-[#1F1633] border border-[#3B2A63] text-[#C4B5FD] flex items-center justify-center mb-7">
+              {cardBusy ? <Loader2 size={36} className="animate-spin" /> : <CreditCard size={36} />}
+            </div>
+            <h2 className="text-4xl font-semibold tracking-tight text-white">Tap your campus card</h2>
+            <p className="mt-4 text-xl text-[#A1A1AA] max-w-xl">Hold your RFID card near the reader to see your wallet and print jobs.</p>
+            {cardError && (
+              <div className="mt-6 rounded-2xl border border-red-900/60 bg-red-950/30 px-5 py-3 text-red-200 flex gap-3 items-start max-w-xl">
+                <AlertTriangle size={18} className="mt-0.5 shrink-0" />
+                <span className="text-base leading-6">{cardError}</span>
+              </div>
+            )}
+            <button onClick={resetAll} className="mt-8 px-8 py-3.5 rounded-2xl bg-[#1E1E1E] border border-[#333] text-[#A1A1AA] text-lg">Cancel</button>
+          </div>
+        )}
+
+        {screen === "card-home" && cardWallet && (
+          <div className="min-h-[560px] px-2 sm:px-3 py-4 sm:py-6">
+            <div className="bg-[#151515] border border-[#2A2A2A] rounded-3xl p-6 sm:p-8 max-w-5xl mx-auto">
+              <div className="flex items-start justify-between gap-4">
+                <div>
+                  <p className="text-sm text-[#8B5CF6] font-medium mb-2">RFID card recognised</p>
+                  <h2 className="text-3xl sm:text-4xl font-semibold text-white tracking-tight">Hello, {cardName}</h2>
+                  <p className="mt-2 text-[#A1A1AA] text-lg">Choose a job to print from your wallet.</p>
+                </div>
+                <button onClick={resetAll} className="px-5 py-3 rounded-2xl bg-[#1E1E1E] border border-[#333] text-[#A1A1AA] text-base">Done</button>
+              </div>
+
+              <div className="mt-6 rounded-2xl bg-[#101010] border border-[#2A2A2A] p-5 flex items-center gap-4">
+                <div className="h-12 w-12 rounded-2xl bg-[#1F1633] border border-[#3B2A63] text-[#C4B5FD] flex items-center justify-center shrink-0">
+                  <Wallet size={22} />
+                </div>
+                <div>
+                  <p className="text-sm text-[#A1A1AA]">Available wallet balance</p>
+                  <p className="text-3xl font-semibold text-white mt-1">{formatNaira(cardWallet.availableKobo / 100)}</p>
+                </div>
+              </div>
+
+              {cardError && (
+                <div className="mt-4 rounded-2xl border border-red-900/60 bg-red-950/30 px-4 py-3 text-red-200 flex gap-3 items-start">
+                  <AlertTriangle size={18} className="mt-0.5 shrink-0" /><span>{cardError}</span>
+                </div>
+              )}
+
+              <h3 className="mt-7 text-lg font-semibold text-white">Your print jobs</h3>
+              {cardJobs.length === 0 ? (
+                <p className="mt-4 text-[#A1A1AA]">No pending jobs right now. Upload a document on the AutoPrint website and pay with your wallet.</p>
+              ) : (
+                <div className="mt-4 space-y-3">
+                  {cardJobs.map((item) => {
+                    const ready = item.paymentMethod === "wallet" && item.paymentStatus === "paid";
+                    return (
+                      <div key={item.jobId} className="rounded-2xl bg-[#101010] border border-[#2A2A2A] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 text-sm text-[#A1A1AA]">
+                            <FileText size={16} /> <span className="text-white font-medium break-words">{item.documentName}</span>
+                          </div>
+                          <p className="text-sm text-[#71717A] mt-1">
+                            {item.totalPrintedPages ?? "—"} pages • {formatNaira(item.totalAmount)} • {ready ? "Paid & queued" : "Awaiting wallet payment"}
+                          </p>
+                        </div>
+                        <button
+                          onClick={() => {
+                            if (ready) { setJob(item); setScreen("confirm"); }
+                            else void payCardJobWithWallet(item);
+                          }}
+                          disabled={cardBusy}
+                          className="shrink-0 px-6 py-3 rounded-2xl bg-[#8B5CF6] active:bg-[#7C3AED] disabled:opacity-50 text-white font-semibold text-base"
+                        >
+                          {cardBusy ? "Please wait..." : ready ? "Print now" : "Pay from wallet"}
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </div>
         )}

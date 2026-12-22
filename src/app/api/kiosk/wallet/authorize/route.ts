@@ -1,17 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getRequestUser } from "@/lib/serverAuth";
-import { toBrowserKioskJob } from "@/lib/server/kiosk";
+import { getCardSessionUserId, toBrowserKioskJob } from "@/lib/server/kiosk";
+import { getJob } from "@/lib/server/jobsStore";
 import { authorizeWalletJobForPrint, WalletAuthError } from "@/lib/server/walletAuth";
 
 /**
  * Student-authorised wallet payment for a print job.
- * Reserves funds atomically on the server and queues the job for the Pi agent.
- * Client-supplied amounts are never trusted; price is recomputed server-side.
+ * Accepts either a signed-in student token or a fresh, active RFID card kiosk
+ * session. Reserves funds atomically on the server and queues the job for the
+ * Pi agent. Client-supplied amounts are never trusted.
  */
 export async function POST(req: NextRequest) {
-  const user = await getRequestUser(req);
-  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-
   let body: { jobId?: unknown };
   try {
     body = await req.json();
@@ -21,9 +20,18 @@ export async function POST(req: NextRequest) {
   const jobId = typeof body?.jobId === "string" ? body.jobId.trim() : "";
   if (!jobId) return NextResponse.json({ error: "Job ID is required." }, { status: 400 });
 
+  const user = await getRequestUser(req);
+  let userId = user?.uid ?? null;
+  if (!userId) {
+    // Card tap authorisation: the job owner must match the card's student id.
+    const job = await getJob(jobId).catch(() => null);
+    if (job) userId = getCardSessionUserId(req, job.userId);
+  }
+  if (!userId) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
   try {
     const result = await authorizeWalletJobForPrint({
-      userId: user.uid,
+      userId,
       jobId,
       kioskId: process.env.KIOSK_ID || "kiosk-01",
     });
