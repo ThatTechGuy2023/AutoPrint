@@ -61,14 +61,17 @@ export async function GET(req: NextRequest) {
       .eq("status", "pending")
       .gt("expires_at", new Date().toISOString())
       .order("created_at", { ascending: false })
-      .limit(1)
-      .maybeSingle();
+      .limit(1);
     if (error) throw new Error(error.message);
+    const token = Array.isArray(data) && data.length > 0 && typeof data[0]?.token === "string"
+      ? data[0].token
+      : null;
     return NextResponse.json(
-      data?.token ? { ok: true, tapToken: data.token } : { ok: false },
+      token ? { ok: true, tapToken: token } : { ok: false },
       { headers: { "Cache-Control": "no-store" } }
     );
-  } catch {
+  } catch (err) {
+    console.error("RFID tap poll failed:", err instanceof Error ? err.message : "unknown error");
     return NextResponse.json({ ok: false }, { status: 500 });
   }
 }
