@@ -213,16 +213,51 @@ begin
 end;
 $$;
 
+-- Links the most recent unlinked card tapped at a kiosk to a signed-in student.
+-- Plaintext UIDs are never needed: the Pi sends only the HMAC hash on tap.
+create or replace function public.autoprint_enroll_rfid_tap(
+  p_user_id uuid,
+  p_kiosk_id text,
+  p_label text default null,
+  p_replace_card_id uuid default null
+)
+returns jsonb
+language plpgsql security definer set search_path = public
+as $$
+declare
+  tap public.kiosk_rfid_taps;
+  linked jsonb;
+begin
+  select * into tap from public.kiosk_rfid_taps
+    where kiosk_id = p_kiosk_id and status = 'pending' and user_id is null and expires_at > now()
+    order by created_at desc limit 1
+    for update skip locked;
+  if not found then
+    return jsonb_build_object('ok', false, 'reason', 'NO_RECENT_TAP');
+  end if;
+
+  linked := public.autoprint_link_rfid_card(p_user_id, tap.uid_hash, p_label, p_replace_card_id);
+
+  update public.kiosk_rfid_taps
+    set status = 'consumed', consumed_at = now(), user_id = p_user_id
+    where token = tap.token;
+
+  return linked;
+end;
+$$;
+
 revoke all on function
   public.autoprint_create_rfid_tap(text, text, text, integer),
   public.autoprint_consume_rfid_tap(text, text),
   public.autoprint_link_rfid_card(uuid, text, text, uuid),
-  public.autoprint_deactivate_rfid_card(uuid, uuid, text)
+  public.autoprint_deactivate_rfid_card(uuid, uuid, text),
+  public.autoprint_enroll_rfid_tap(uuid, text, text, uuid)
 from public, anon, authenticated;
 
 grant execute on function
   public.autoprint_create_rfid_tap(text, text, text, integer),
   public.autoprint_consume_rfid_tap(text, text),
   public.autoprint_link_rfid_card(uuid, text, text, uuid),
-  public.autoprint_deactivate_rfid_card(uuid, uuid, text)
+  public.autoprint_deactivate_rfid_card(uuid, uuid, text),
+  public.autoprint_enroll_rfid_tap(uuid, text, text, uuid)
 to service_role;

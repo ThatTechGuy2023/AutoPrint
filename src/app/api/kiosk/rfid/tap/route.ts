@@ -59,6 +59,7 @@ export async function GET(req: NextRequest) {
       .select("token")
       .eq("kiosk_id", kioskId)
       .eq("status", "pending")
+      .not("user_id", "is", null)
       .gt("expires_at", new Date().toISOString())
       .order("created_at", { ascending: false })
       .limit(1);

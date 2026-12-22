@@ -22,6 +22,8 @@ export default function RfidPanel() {
   const [label, setLabel] = useState("");
   const [replaceId, setReplaceId] = useState("");
   const [busy, setBusy] = useState(false);
+  const [enrolling, setEnrolling] = useState(false);
+  const [enrollSeconds, setEnrollSeconds] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
 
@@ -36,6 +38,62 @@ export default function RfidPanel() {
   }, [user]);
 
   useEffect(() => { void load(); }, [load]);
+
+  // Tap-to-link enrollment: poll while the student taps an unlinked card at the kiosk.
+  useEffect(() => {
+    if (!enrolling || !user) return;
+    let cancelled = false;
+    let inFlight = false;
+    const started = Date.now();
+    setEnrollSeconds(0);
+
+    const poll = async () => {
+      if (cancelled || inFlight) return;
+      if (Date.now() - started > 90_000) {
+        setEnrolling(false);
+        setError("No card tap detected. Start again and tap your card at the kiosk.");
+        return;
+      }
+      inFlight = true;
+      try {
+        await apiFetch("/api/rfid/cards/enroll", {
+          method: "POST",
+          user,
+          body: JSON.stringify({
+            label: label.trim() || null,
+            replaceCardId: replaceId || null,
+          }),
+        });
+        if (cancelled) return;
+        setEnrolling(false);
+        setError(null);
+        setSuccess("Card linked by kiosk tap. Tap it at the kiosk to see your wallet.");
+        setLabel("");
+        setReplaceId("");
+        await load();
+      } catch (e: unknown) {
+        if (!cancelled) {
+          const status = (e as { status?: number })?.status;
+          if (status && status !== 404) {
+            setEnrolling(false);
+            setError(e instanceof Error ? e.message : "Could not link card.");
+          }
+        }
+      } finally {
+        inFlight = false;
+      }
+    };
+
+    void poll();
+    const interval = window.setInterval(() => {
+      setEnrollSeconds(Math.floor((Date.now() - started) / 1000));
+      void poll();
+    }, 1200);
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [enrolling, user, label, replaceId, load]);
 
   const link = async () => {
     if (!user || !uid.trim()) return;
@@ -118,6 +176,24 @@ export default function RfidPanel() {
       {error && <div className="mb-3 rounded-xl bg-red-50 border border-red-100 px-3 py-2 text-sm text-red-700">{error}</div>}
       {success && <div className="mb-3 rounded-xl bg-green-50 border border-green-100 px-3 py-2 text-sm text-green-800">{success}</div>}
 
+      <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="text-xs text-muted">
+          <p className="font-medium text-ink">Link by tapping at the kiosk</p>
+          <p className="mt-0.5">Start this, then tap your card on the kiosk reader. No printed UID needed.</p>
+        </div>
+        <button
+          onClick={() => {
+            setError(null);
+            setSuccess(null);
+            setEnrolling((v) => !v);
+          }}
+          disabled={busy}
+          className="shrink-0 inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-ink hover:bg-slate-100 disabled:opacity-50"
+        >
+          {enrolling ? `Waiting for tap (${enrollSeconds}s) — Cancel` : "Link by tap"}
+        </button>
+      </div>
+
       <div className="grid sm:grid-cols-3 gap-3">
         <input
           value={uid}
@@ -146,7 +222,7 @@ export default function RfidPanel() {
             ))}
           </select>
         )}
-        <button onClick={() => void link()} disabled={busy || !uid.trim()} className="btn-primary justify-center disabled:opacity-50">
+        <button onClick={() => void link()} disabled={busy || enrolling || !uid.trim()} className="btn-primary justify-center disabled:opacity-50">
           {busy ? <Loader2 size={15} className="animate-spin" /> : <Link2 size={15} />} Link card
         </button>
       </div>

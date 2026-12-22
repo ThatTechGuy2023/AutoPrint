@@ -125,3 +125,21 @@ export async function deactivateRfidCard(input: {
   if (error) throw new Error(error.message);
   return data as Record<string, unknown>;
 }
+
+/** Atomically links the most recent unlinked card tapped at this kiosk. */
+export async function enrollTappedCard(input: {
+  userId: string;
+  kioskId: string;
+  label?: string | null;
+  replaceCardId?: string | null;
+}): Promise<Record<string, unknown>> {
+  assertRfidMode();
+  const { data, error } = await getSupabaseAdmin().rpc("autoprint_enroll_rfid_tap", {
+    p_user_id: input.userId,
+    p_kiosk_id: input.kioskId,
+    p_label: input.label ?? null,
+    p_replace_card_id: input.replaceCardId ?? null,
+  });
+  if (error) throw new Error(error.message);
+  return data as Record<string, unknown>;
+}
