@@ -37,6 +37,22 @@ export default function DashboardPage() {
   const [jobs, setJobs] = useState<PublicJob[]>([]);
   const [fetching, setFetching] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [cancellingId, setCancellingId] = useState<string | null>(null);
+
+  const cancelWalletJob = async (jobId: string) => {
+    if (!user) return;
+    setError(null);
+    setCancellingId(jobId);
+    try {
+      await apiFetch("/api/kiosk/wallet/cancel", { method: "POST", user, body: JSON.stringify({ jobId }) });
+      const res = await apiFetch<{ jobs: PublicJob[] }>("/api/jobs", { user });
+      setJobs(res.jobs);
+    } catch (e: unknown) {
+      setError(e instanceof Error ? e.message : "Could not cancel this job.");
+    } finally {
+      setCancellingId(null);
+    }
+  };
 
   useEffect(() => {
     if (!loading && !user) router.replace("/auth/signin?next=/dashboard");
@@ -122,13 +138,26 @@ export default function DashboardPage() {
                             <Icon size={13} /> {s.label}
                           </span>
                         </td>
-                        <td className="px-5 py-4 text-right">
+                        <td className="px-5 py-4 text-right whitespace-nowrap">
                           <Link
-                            href={job.paymentStatus === "paid" ? `/print/${job.jobId}/success` : `/print/${job.jobId}/settings`}
+                            href={job.paymentStatus === "paid" ? `/print/${job.jobId}/success${job.paymentMethod === "wallet" ? "?method=wallet" : ""}` : `/print/${job.jobId}/settings`}
                             className="text-brand hover:underline font-medium"
                           >
                             {job.paymentStatus === "paid" ? "View" : "Continue"}
                           </Link>
+                          {job.paymentMethod === "wallet" && job.jobStatus === "queued" && (
+                            <>
+                              {" · "}
+                              <button
+                                type="button"
+                                onClick={() => cancelWalletJob(job.jobId)}
+                                disabled={cancellingId === job.jobId}
+                                className="text-red-600 hover:underline font-medium disabled:opacity-50"
+                              >
+                                {cancellingId === job.jobId ? "Cancelling..." : "Cancel"}
+                              </button>
+                            </>
+                          )}
                         </td>
                       </tr>
                     );
@@ -145,7 +174,7 @@ export default function DashboardPage() {
                 return (
                   <Link
                     key={job.jobId}
-                    href={job.paymentStatus === "paid" ? `/print/${job.jobId}/success` : `/print/${job.jobId}/settings`}
+                    href={job.paymentStatus === "paid" ? `/print/${job.jobId}/success${job.paymentMethod === "wallet" ? "?method=wallet" : ""}` : `/print/${job.jobId}/settings`}
                     className="card p-4 block"
                   >
                     <div className="flex items-start justify-between gap-3">

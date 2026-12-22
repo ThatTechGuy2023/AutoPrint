@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getJob, updateJob } from "@/lib/server/jobsStore";
+import { getJob, isJobAuthorizedForAgent, updateJob } from "@/lib/server/jobsStore";
+import { captureWalletChargeIfNeeded } from "@/lib/server/walletAuth";
 import { isSupabaseAdminConfigured, getSupabaseAdmin } from "@/lib/supabase/admin";
 import { isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { isKioskAgentRequest } from "@/lib/server/kiosk";
@@ -16,9 +17,19 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ jobId: str
   const job = await getJob(jobId);
   if (!job) return NextResponse.json({ error: "Job not found." }, { status: 404 });
   if (job.paymentStatus !== "paid") return NextResponse.json({ error: "Job is not paid." }, { status: 400 });
-  if (!job.otpRedeemedAt) return NextResponse.json({ error: "Job has not been collected at a kiosk." }, { status: 403 });
+  if (!isJobAuthorizedForAgent(job)) {
+    return NextResponse.json({ error: "Job has not been authorised for printing." }, { status: 403 });
+  }
   if (job.jobStatus === "completed") {
     return NextResponse.json({ ok: true, jobId, status: "completed", fileDeleted: false, alreadyCompleted: true });
+  }
+
+  // Capture the wallet charge only after verified CUPS completion.
+  // The RPC is idempotent, so an agent retry after a timeout cannot double-charge.
+  try {
+    await captureWalletChargeIfNeeded(job);
+  } catch {
+    return NextResponse.json({ error: "Wallet capture failed. Retry completion is safe." }, { status: 502 });
   }
 
   // Only the trusted Python agent should call this, after physical printing is verified.

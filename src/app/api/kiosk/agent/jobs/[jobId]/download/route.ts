@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getJob } from "@/lib/server/jobsStore";
+import { getJob, isJobAuthorizedForAgent } from "@/lib/server/jobsStore";
 import { demoReadUpload } from "@/lib/demo/store";
 import { isKioskAgentRequest } from "@/lib/server/kiosk";
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from "@/lib/supabase/admin";
@@ -28,7 +28,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ jobId: stri
   const { jobId } = await ctx.params;
   const job = await getJob(jobId);
   if (!job) return NextResponse.json({ error: "Job not found." }, { status: 404 });
-  if (job.paymentStatus !== "paid" || !job.otpRedeemedAt) {
+  if (!isJobAuthorizedForAgent(job)) {
     return NextResponse.json({ error: "Job is not authorised for printing." }, { status: 403 });
   }
   if (job.jobStatus === "completed" || job.jobStatus === "failed") {

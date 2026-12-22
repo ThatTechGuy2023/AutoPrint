@@ -29,6 +29,9 @@ function toRow(job: PrintJob) {
     price_per_page: job.pricePerPage,
     total_amount: job.totalAmount,
     payment_status: job.paymentStatus,
+    payment_method: job.paymentMethod ?? "otp",
+    wallet_transaction_id: job.walletTransactionId ?? null,
+    authorized_at: job.authorizedAt ?? null,
     job_status: job.jobStatus,
     otp_hash: job.otpHash,
     otp_expiry: job.otpExpiry,
@@ -69,6 +72,9 @@ function fromRow(row: any): PrintJob {
     pricePerPage: row.price_per_page,
     totalAmount: row.total_amount,
     paymentStatus: row.payment_status,
+    paymentMethod: row.payment_method ?? "otp",
+    walletTransactionId: row.wallet_transaction_id ?? null,
+    authorizedAt: row.authorized_at ?? null,
     jobStatus: row.job_status,
     otpHash: row.otp_hash ?? null,
     otpExpiry: row.otp_expiry ?? null,
@@ -115,16 +121,26 @@ export async function getPaidJobsForOtpLookup(): Promise<PrintJob[]> {
       .from(TABLE)
       .select("*")
       .eq("payment_status", "paid")
-      .is("otp_redeemed_at", null);
+      .is("otp_redeemed_at", null)
+      .or("payment_method.is.null,payment_method.eq.otp");
     if (error) throw new Error(error.message);
     return (data || []).map(fromRow).filter((j) => j.otpHash && !j.otpRedeemedAt);
   }
   if (shouldUseFirestore()) {
     const db = await getAdminDb();
     const snap = await db.collection(COLLECTION).where("paymentStatus", "==", "paid").where("otpRedeemedAt", "==", null).get();
-    return snap.docs.map((d) => d.data() as PrintJob).filter((j) => j.otpHash && !j.otpRedeemedAt);
+    return snap.docs.map((d) => d.data() as PrintJob).filter((j) => j.otpHash && !j.otpRedeemedAt && (!j.paymentMethod || j.paymentMethod === "otp"));
   }
-  return demoGetPaidJobsForOtpLookup();
+  return demoGetPaidJobsForOtpLookup().filter((j) => !j.paymentMethod || j.paymentMethod === "otp");
+}
+
+/** Wallet-authorized jobs are confirmed by authorizedAt, not by an OTP. */
+export function isJobAuthorizedForAgent(job: PrintJob): boolean {
+  if (job.paymentStatus !== "paid") return false;
+  if (job.paymentMethod === "wallet") {
+    return Boolean(job.authorizedAt && job.walletTransactionId);
+  }
+  return Boolean(job.otpRedeemedAt);
 }
 
 export async function getQueuedPrintJobs(): Promise<PrintJob[]> {
@@ -136,7 +152,7 @@ export async function getQueuedPrintJobs(): Promise<PrintJob[]> {
       .eq("job_status", "queued")
       .order("updated_at", { ascending: true });
     if (error) throw new Error(error.message);
-    return (data || []).map(fromRow).filter((j) => j.otpRedeemedAt && j.printPhase);
+    return (data || []).map(fromRow).filter((j) => isJobAuthorizedForAgent(j) && Boolean(j.printPhase));
   }
   if (shouldUseFirestore()) {
     const db = await getAdminDb();
@@ -145,9 +161,30 @@ export async function getQueuedPrintJobs(): Promise<PrintJob[]> {
       .where("paymentStatus", "==", "paid")
       .where("jobStatus", "==", "queued")
       .get();
-    return snap.docs.map((d) => d.data() as PrintJob).filter((j) => j.otpRedeemedAt && j.printPhase);
+    return snap.docs.map((d) => d.data() as PrintJob).filter((j) => isJobAuthorizedForAgent(j) && Boolean(j.printPhase));
   }
-  return demoGetAllJobs().filter((j) => j.paymentStatus === "paid" && j.jobStatus === "queued" && j.otpRedeemedAt && j.printPhase);
+  return demoGetAllJobs().filter((j) => j.paymentStatus === "paid" && j.jobStatus === "queued" && isJobAuthorizedForAgent(j) && Boolean(j.printPhase));
+}
+
+/** Wallet jobs stuck in printing past the watchdog window (interrupted/crashed agent). */
+export async function getStaleWalletPrintingJobs(cutoffIso: string): Promise<PrintJob[]> {
+  if (shouldUseSupabase()) {
+    const { data, error } = await getSupabaseAdmin()
+      .from(TABLE)
+      .select("*")
+      .eq("payment_method", "wallet")
+      .eq("payment_status", "paid")
+      .eq("job_status", "printing")
+      .lt("updated_at", cutoffIso);
+    if (error) throw new Error(error.message);
+    return (data || []).map(fromRow);
+  }
+  if (shouldUseFirestore()) {
+    const db = await getAdminDb();
+    const snap = await db.collection(COLLECTION).where("paymentMethod", "==", "wallet").where("jobStatus", "==", "printing").get();
+    return snap.docs.map((d) => d.data() as PrintJob).filter((j) => j.updatedAt < cutoffIso);
+  }
+  return demoGetAllJobs().filter((j) => j.paymentMethod === "wallet" && j.jobStatus === "printing" && j.updatedAt < cutoffIso);
 }
 
 export async function createJob(job: PrintJob): Promise<PrintJob> {

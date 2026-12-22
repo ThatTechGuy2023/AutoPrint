@@ -1,4 +1,5 @@
 export type PaymentStatus = "awaiting_payment" | "paid" | "failed" | "refunded";
+export type PaymentMethod = "otp" | "wallet" | "simulated";
 export type JobStatus =
   | "awaiting_payment"
   | "paid"
@@ -56,6 +57,9 @@ export interface PrintJob {
   pricePerPage: number;
   totalAmount: number;
   paymentStatus: PaymentStatus;
+  paymentMethod?: PaymentMethod;
+  walletTransactionId?: string | null;
+  authorizedAt?: string | null;
   jobStatus: JobStatus;
   otpHash: string | null;
   otpExpiry: string | null;
@@ -82,6 +86,9 @@ export interface PublicJob {
   pricePerPage: number;
   totalAmount: number;
   paymentStatus: PaymentStatus;
+  paymentMethod?: PaymentMethod;
+  walletTransactionId?: string | null;
+  authorizedAt?: string | null;
   jobStatus: JobStatus;
   createdAt: string;
   updatedAt: string;

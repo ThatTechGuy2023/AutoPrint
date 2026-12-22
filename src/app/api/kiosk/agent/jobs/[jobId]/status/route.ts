@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getJob, updateJob } from "@/lib/server/jobsStore";
+import { getJob, isJobAuthorizedForAgent, updateJob } from "@/lib/server/jobsStore";
 import { isKioskAgentRequest, toAgentJob } from "@/lib/server/kiosk";
+import { reverseWalletChargeIfNeeded } from "@/lib/server/walletAuth";
 import { isPrinterStatusCode } from "@/lib/kiosk/status";
 import type { JobStatus, PrintPhase } from "@/lib/types";
 
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ jobId: str
   const { jobId } = await ctx.params;
   const job = await getJob(jobId);
   if (!job) return NextResponse.json({ error: "Job not found." }, { status: 404 });
-  if (job.paymentStatus !== "paid" || !job.otpRedeemedAt) {
+  if (!isJobAuthorizedForAgent(job)) {
     return NextResponse.json({ error: "Job is not authorised for printing." }, { status: 403 });
   }
   if (job.jobStatus === "completed") {
@@ -41,6 +42,15 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ jobId: str
   }
   if (!job.printPhase || job.jobStatus === "queued") {
     return NextResponse.json({ error: "Job has not been claimed by the agent." }, { status: 409 });
+  }
+
+  if (phase === "failed") {
+    try {
+      await reverseWalletChargeIfNeeded(job, "agent_reported_failure");
+    } catch {
+      // Return 5xx so the agent retries the reversal instead of losing the refund.
+      return NextResponse.json({ error: "Wallet reversal failed. Retrying is safe." }, { status: 502 });
+    }
   }
 
   const printerStatus = isPrinterStatusCode(body.printerStatus)

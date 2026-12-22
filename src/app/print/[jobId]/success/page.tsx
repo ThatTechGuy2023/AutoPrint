@@ -70,6 +70,50 @@ export default function SuccessPage() {
   const expiryLabel = job?.otpExpiry
     ? new Date(job.otpExpiry).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
     : null;
+  const isWallet = job?.paymentMethod === "wallet";
+
+  if (isWallet) {
+    return (
+      <div className="container-page py-8 sm:py-14">
+        <div className="max-w-3xl mx-auto">
+          <div className="card p-5 sm:p-10 animate-fade-up">
+            <div className="flex flex-col items-center text-center">
+              <div className="h-14 w-14 rounded-full bg-green-50 border border-green-100 text-green-600 flex items-center justify-center mb-5 shadow-soft">
+                <CheckCircle2 size={28} />
+              </div>
+              <p className="text-sm font-semibold text-green-700 mb-2">Paid from AutoPrint Wallet</p>
+              <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">Your print job is queued.</h1>
+              <p className="mt-3 text-muted max-w-lg">
+                No OTP is needed. Tap your RFID card at the kiosk (or collect from the queue) and your document will print.
+                If printing fails, your wallet is automatically refunded.
+              </p>
+            </div>
+
+            {job && (
+              <div className="mt-8 border-t border-slate-200/70 pt-6">
+                <h2 className="text-sm font-semibold text-ink mb-4">Job details</h2>
+                <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
+                  <div className="flex justify-between gap-4"><span className="text-muted shrink-0">Job reference</span><span className="text-ink font-medium text-right break-all">{job.jobId}</span></div>
+                  <div className="flex justify-between gap-4"><span className="text-muted">Status</span><span className="text-ink font-medium capitalize">{job.jobStatus.replace("_", " ")}</span></div>
+                  <div className="flex justify-between gap-4"><span className="text-muted shrink-0">Document</span><span className="text-ink font-medium text-right truncate max-w-[220px]">{job.documentName}</span></div>
+                  <div className="flex justify-between gap-4"><span className="text-muted">Pages to print</span><span className="text-ink font-medium">{job.totalPrintedPages}</span></div>
+                  <div className="flex justify-between gap-4"><span className="text-muted">Total paid</span><span className="text-ink font-medium">{formatNaira(job.totalAmount)}</span></div>
+                  <div className="flex justify-between gap-4"><span className="text-muted">Payment</span><span className="text-ink font-medium">AutoPrint Wallet</span></div>
+                </div>
+              </div>
+            )}
+
+            <div className="mt-8 flex flex-col sm:flex-row gap-3 justify-center">
+              <button onClick={() => router.push("/dashboard")} className="btn-primary w-full sm:w-auto">
+                View my orders <ArrowRight size={16} />
+              </button>
+              <button onClick={() => router.push("/upload")} className="btn-secondary w-full sm:w-auto">Print another document</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="container-page py-8 sm:py-14">

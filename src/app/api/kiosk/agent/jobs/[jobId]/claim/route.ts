@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getJob, updateJob } from "@/lib/server/jobsStore";
+import { getJob, isJobAuthorizedForAgent, updateJob } from "@/lib/server/jobsStore";
 import { isKioskAgentRequest, toAgentJob } from "@/lib/server/kiosk";
 
 /** Marks an authorised job as being handled by this agent so it is not printed twice. */
@@ -11,7 +11,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ jobId: str
   const { jobId } = await ctx.params;
   const job = await getJob(jobId);
   if (!job) return NextResponse.json({ error: "Job not found." }, { status: 404 });
-  if (job.paymentStatus !== "paid" || !job.otpRedeemedAt) {
+  if (!isJobAuthorizedForAgent(job)) {
     return NextResponse.json({ error: "Job is not authorised for printing." }, { status: 403 });
   }
   if (job.jobStatus === "completed" || job.jobStatus === "failed") {
