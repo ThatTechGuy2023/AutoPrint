@@ -573,8 +573,9 @@ export default function KioskPage() {
               <div className="mx-auto h-16 w-16 rounded-full bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-5 animate-float-in">
                 <CheckCircle2 size={36} />
               </div>
-              <h2 className="text-3xl sm:text-4xl font-semibold text-white tracking-tight">Your documents are ready!</h2>
+              <h2 className="text-3xl sm:text-4xl font-semibold text-white tracking-tight">Done printing!</h2>
               <p className="mt-3 text-lg text-[#A1A1AA]">Please collect your documents from the printer tray.</p>
+              <p className="mt-2 text-base text-[#8B5CF6]">Thank you for using Nile AutoPrint.</p>
               {job && (
                 <div className="mt-5 inline-flex flex-col items-center gap-1 text-sm text-[#A1A1AA]">
                   <span className="break-words">{job.documentName}</span>
