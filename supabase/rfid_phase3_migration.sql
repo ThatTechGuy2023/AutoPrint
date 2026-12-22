@@ -18,6 +18,11 @@ create index if not exists kiosk_rfid_taps_pending_idx
 
 alter table public.kiosk_rfid_taps enable row level security;
 
+-- Tables created outside the Supabase SQL editor may not inherit the default
+-- service_role grants. Only the service role may read/write pending tap tokens.
+revoke all on public.kiosk_rfid_taps from public, anon, authenticated;
+grant select, insert, update, delete on public.kiosk_rfid_taps to service_role;
+
 -- One-time opaque tap token created by the Pi agent after reading a card.
 create or replace function public.autoprint_create_rfid_tap(
   p_kiosk_id text,

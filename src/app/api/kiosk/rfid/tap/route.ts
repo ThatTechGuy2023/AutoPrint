@@ -72,6 +72,6 @@ export async function GET(req: NextRequest) {
     );
   } catch (err) {
     console.error("RFID tap poll failed:", err instanceof Error ? err.message : "unknown error");
-    return NextResponse.json({ ok: false, error: err instanceof Error ? err.message.slice(0, 200) : "Tap poll failed." }, { status: 500 });
+    return NextResponse.json({ ok: false, error: "Tap poll failed." }, { status: 500 });
   }
 }
