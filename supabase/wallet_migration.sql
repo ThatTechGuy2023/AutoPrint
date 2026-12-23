@@ -96,6 +96,16 @@ alter table public.wallet_transactions enable row level security;
 alter table public.wallet_deposits enable row level security;
 alter table public.rfid_cards enable row level security;
 
+-- Tables created outside the Supabase SQL editor may not inherit default
+-- service_role grants. RLS is enabled but no policies exist; service_role
+-- needs explicit table grants (it bypasses RLS, but still needs privileges).
+revoke all on public.wallets from public, anon, authenticated;
+grant select, insert, update, delete on public.wallets to service_role;
+revoke all on public.wallet_transactions from public, anon, authenticated;
+grant select, insert, update, delete on public.wallet_transactions to service_role;
+revoke all on public.wallet_deposits from public, anon, authenticated;
+grant select, insert, update, delete on public.wallet_deposits to service_role;
+
 -- 7) Atomic RPC functions (service role only)
 
 create or replace function public.autoprint_ensure_wallet(p_user_id uuid)

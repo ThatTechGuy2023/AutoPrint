@@ -305,13 +305,18 @@ export default function KioskPage() {
             setCardJobs(sessionRes.data.eligibleJobs || []);
             setCardError(null);
             cardPollRef.current = false;
+            setCardBusy(false);
             setScreen("card-home");
             return;
           }
           setCardError(sessionRes.data.error || "Could not identify this card. Please tap again.");
+          setCardBusy(false);
         }
       } catch {
-        if (!cancelled) setCardError("Could not reach the kiosk service. Please try again.");
+        if (!cancelled) {
+          setCardError("Could not reach the kiosk service. Please try again.");
+          setCardBusy(false);
+        }
       } finally {
         inFlight = false;
       }

@@ -19,7 +19,9 @@ create index if not exists kiosk_rfid_taps_pending_idx
 alter table public.kiosk_rfid_taps enable row level security;
 
 -- Tables created outside the Supabase SQL editor may not inherit the default
--- service_role grants. Only the service role may read/write pending tap tokens.
+-- service_role grants. Only the service role may read/write these rows.
+revoke all on public.rfid_cards from public, anon, authenticated;
+grant select, insert, update, delete on public.rfid_cards to service_role;
 revoke all on public.kiosk_rfid_taps from public, anon, authenticated;
 grant select, insert, update, delete on public.kiosk_rfid_taps to service_role;
 
