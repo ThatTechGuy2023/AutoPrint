@@ -67,7 +67,7 @@ export default function WalletPanel() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("wallet") !== "return") return;
 
-    const reference = (params.get("ref") || "").trim();
+    const reference = (params.get("reference") || params.get("trxref") || params.get("ref") || "").trim();
     let cancelled = false;
 
     const confirmDeposit = async () => {
