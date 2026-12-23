@@ -51,7 +51,7 @@ export async function POST(req: NextRequest) {
   let verified;
   try {
     verified = await verifyPaystackTransaction(reference);
-  } catch (err) {
+  } catch {
     // Can't reach Paystack verify API from this runtime; the webhook (which
     // verifies by HMAC signature) will credit it. Report pending so the UI polls.
     return NextResponse.json(
