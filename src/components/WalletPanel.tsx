@@ -63,12 +63,57 @@ export default function WalletPanel() {
   }, [load]);
 
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    if (new URLSearchParams(window.location.search).get("wallet") === "return") {
-      setNotice("Payment returned. Your balance updates once Paystack confirms the webhook.");
-      void load();
-    }
-  }, [load]);
+    if (typeof window === "undefined" || !user) return;
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("wallet") !== "return") return;
+
+    const reference = (params.get("ref") || "").trim();
+    let cancelled = false;
+
+    const confirmDeposit = async () => {
+      setNotice("Confirming your payment...");
+      setError(null);
+
+      // If we have a reference, actively verify+credit server-side (idempotent).
+      // This covers missed/delayed webhooks.
+      if (reference) {
+        for (let attempt = 0; attempt < 6 && !cancelled; attempt++) {
+          try {
+            const res = await apiFetch<{ ok: boolean; alreadyCredited?: boolean; status?: string; error?: string }>(
+              "/api/wallet/verify",
+              { method: "POST", body: JSON.stringify({ reference }), user }
+            );
+            if (cancelled) return;
+            if (res.ok) {
+              setNotice(res.alreadyCredited ? "Wallet already up to date." : "Payment confirmed. Your wallet has been funded.");
+              await load();
+              return;
+            }
+          } catch (e) {
+            // Paystack may take a moment to mark the transaction successful; retry briefly.
+            if (attempt === 5 && !cancelled) {
+              setError(e instanceof Error ? e.message : "Could not confirm payment yet. If you were charged, it will be credited automatically.");
+            }
+          }
+          if (attempt < 5) await new Promise((r) => setTimeout(r, 2500));
+        }
+      }
+
+      // Fallback: webhook may credit asynchronously; poll balance a few times.
+      for (let i = 0; i < 6 && !cancelled; i++) {
+        await load();
+        await new Promise((r) => setTimeout(r, 3000));
+      }
+      if (!cancelled) {
+        setNotice((prev) => prev || "If your Paystack payment succeeded, your balance will update shortly.");
+      }
+    };
+
+    void confirmDeposit();
+    return () => {
+      cancelled = true;
+    };
+  }, [user, load]);
 
   async function fund() {
     if (!user) return;

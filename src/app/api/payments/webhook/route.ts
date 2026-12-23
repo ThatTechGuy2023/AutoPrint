@@ -53,24 +53,33 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, ignored: "event" });
   }
 
-  // Defense in depth: re-verify with Paystack API before crediting.
-  let verified;
+  // Defense in depth: re-verify with Paystack API before crediting. If the
+  // verify API is unreachable but the webhook signature is valid, trust the
+  // signed payload after matching it to our own pending deposit record.
+  let verified: { status: string; amount: number; currency: string; metadata?: Record<string, unknown> } | null = null;
   try {
-    verified = await verifyPaystackTransaction(reference);
+    const v = await verifyPaystackTransaction(reference);
+    verified = { status: v.status, amount: Number(v.amount), currency: String(v.currency || "NGN"), metadata: v.metadata as Record<string, unknown> | undefined };
   } catch (err) {
-    // Return 5xx so Paystack retries the webhook.
-    return NextResponse.json({ error: err instanceof Error ? err.message : "Verification failed." }, { status: 502 });
+    console.warn("Paystack verify API unavailable; using signed webhook payload:", err instanceof Error ? err.message : err);
   }
 
-  if (verified.status !== "success") {
+  const source = verified ?? {
+    status: String(data.status ?? ""),
+    amount: Number(data.amount),
+    currency: String(data.currency || "NGN"),
+    metadata: data.metadata as Record<string, unknown> | undefined,
+  };
+
+  if (source.status !== "success") {
     await admin.from("wallet_deposits").update({ status: "failed" }).eq("reference", reference);
     return NextResponse.json({ ok: true, status: "not_success" });
   }
-  const amountKobo = Number(verified.amount);
-  if (amountKobo !== Number(deposit.amount_kobo) || String(verified.currency || "NGN").toUpperCase() !== "NGN") {
+  const amountKobo = Number(source.amount);
+  if (!Number.isFinite(amountKobo) || amountKobo !== Number(deposit.amount_kobo) || String(source.currency || "NGN").toUpperCase() !== "NGN") {
     return NextResponse.json({ error: "Amount or currency mismatch." }, { status: 400 });
   }
-  const metaUserId = (verified.metadata as Record<string, unknown> | undefined)?.autoprint_user_id;
+  const metaUserId = source.metadata?.autoprint_user_id;
   if (metaUserId && String(metaUserId) !== String(deposit.user_id)) {
     return NextResponse.json({ error: "User mismatch." }, { status: 400 });
   }
