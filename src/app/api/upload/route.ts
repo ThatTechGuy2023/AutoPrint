@@ -5,7 +5,7 @@ import { getPublicSettings } from "@/lib/config";
 import { isFirebaseAdminConfigured } from "@/lib/firebase/admin";
 import { isSupabaseAdminConfigured } from "@/lib/supabase/admin";
 
-const ALLOWED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".doc", ".docx"];
+const ALLOWED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".doc", ".docx", ".txt", ".rtf", ".odt"];
 
 export async function POST(req: NextRequest) {
   const user = await getRequestUser(req);
@@ -30,7 +30,7 @@ export async function POST(req: NextRequest) {
   const lower = file.name.toLowerCase();
   const allowed = ALLOWED_EXTENSIONS.some((ext) => lower.endsWith(ext));
   if (!allowed) {
-    return NextResponse.json({ error: "Unsupported file type. Please upload a PDF, image (PNG/JPG/WEBP), or Word document (DOC/DOCX)." }, { status: 400 });
+    return NextResponse.json({ error: "Unsupported file type. Please upload a PDF, image, Word document, TXT, RTF, or ODT file." }, { status: 400 });
   }
 
   const bytes = Buffer.from(await file.arrayBuffer());

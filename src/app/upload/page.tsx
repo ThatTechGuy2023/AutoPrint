@@ -15,8 +15,8 @@ import type { PublicJob } from "@/lib/types";
 
 const settings = getPublicSettings();
 
-const ACCEPTED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".doc", ".docx"];
-const ACCEPT_ATTR = ".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,application/pdf,image/png,image/jpeg,image/webp,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+const ACCEPTED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".doc", ".docx", ".txt", ".rtf", ".odt"];
+const ACCEPT_ATTR = ".pdf,.png,.jpg,.jpeg,.webp,.gif,.bmp,.tif,.tiff,.doc,.docx,.txt,.rtf,.odt,application/pdf,image/*,text/plain,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/rtf,application/vnd.oasis.opendocument.text";
 
 function getExt(name: string) {
   const i = name.lastIndexOf(".");
@@ -26,13 +26,16 @@ function isPdf(file: File) {
   return file.type === "application/pdf" || getExt(file.name) === ".pdf";
 }
 function isImage(file: File) {
-  return file.type.startsWith("image/") || [".png", ".jpg", ".jpeg", ".webp"].includes(getExt(file.name));
+  return (file.type || "").startsWith("image/") || [".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff"].includes(getExt(file.name));
 }
 function isWord(file: File) {
   const ext = getExt(file.name);
-  return ext === ".doc" || ext === ".docx" ||
+  return [".doc", ".docx", ".rtf", ".odt", ".txt"].includes(ext) ||
     file.type === "application/msword" ||
-    file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+    file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document" ||
+    file.type === "application/rtf" ||
+    file.type === "application/vnd.oasis.opendocument.text" ||
+    file.type === "text/plain";
 }
 function formatBytes(bytes: number) {
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -89,7 +92,7 @@ export default function UploadPage() {
     const ext = getExt(f.name);
     const allowed = ACCEPTED_EXTENSIONS.includes(ext) || isPdf(f) || isImage(f) || isWord(f);
     if (!allowed) {
-      setError("Unsupported file type. Please upload a PDF, image (PNG/JPG/WEBP), or Word document (DOC/DOCX).");
+      setError("Unsupported file type. Please upload a PDF, image, Word document, TXT, RTF, or ODT file.");
       return;
     }
     const maxBytes = settings.maximumFileSizeMb * 1024 * 1024;
@@ -269,7 +272,7 @@ export default function UploadPage() {
         <div className="mb-6 sm:mb-8 animate-fade-up">
           <p className="text-sm font-semibold text-brand mb-2">Step 1 of 3</p>
           <h1 className="text-3xl sm:text-4xl font-semibold tracking-tight text-ink">Upload your document</h1>
-          <p className="mt-2 text-muted max-w-2xl">Upload a PDF, image, or Word document, confirm the page count, then choose your print settings.</p>
+          <p className="mt-2 text-muted max-w-2xl">Upload a PDF, image, Word document, or other supported file, confirm the page count, then choose your print settings.</p>
         </div>
 
         <div className="grid gap-5 lg:gap-6 lg:grid-cols-5">
@@ -424,7 +427,7 @@ export default function UploadPage() {
                 <li className="flex gap-3"><span className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center text-xs bg-slate-100 text-slate-500`}>3</span><span className="text-muted">Choose print settings &amp; pay</span></li>
               </ul>
               <div className="mt-6 pt-5 border-t border-slate-200/70 space-y-2 text-sm">
-                <div className="flex justify-between gap-4"><span className="text-muted">Accepted formats</span><span className="text-ink font-medium text-right">PDF, Images, Word</span></div>
+                <div className="flex justify-between gap-4"><span className="text-muted">Accepted formats</span><span className="text-ink font-medium text-right">PDF, images, Word, TXT/RTF/ODT</span></div>
                 <div className="flex justify-between gap-4"><span className="text-muted">Max file size</span><span className="text-ink font-medium">{settings.maximumFileSizeMb} MB</span></div>
                 <div className="flex justify-between gap-4"><span className="text-muted">Price per page</span><span className="text-ink font-medium">{formatNaira(settings.pricePerPage)}/page</span></div>
               </div>

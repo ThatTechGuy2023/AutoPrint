@@ -68,13 +68,13 @@ export function computePricing(input: {
   return { totalPrintedPages, totalSheets, pricePerPage, totalAmount };
 }
 
-const ALLOWED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".doc", ".docx"];
+const ALLOWED_EXTENSIONS = [".pdf", ".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp", ".tif", ".tiff", ".doc", ".docx", ".txt", ".rtf", ".odt"];
 
 export function validateCreateJobInput(raw: CreateJobInput): string | null {
   if (!raw.documentName || raw.documentName.trim().length < 1) return "Document name is required.";
   const lower = raw.documentName.toLowerCase();
   if (!ALLOWED_EXTENSIONS.some((ext) => lower.endsWith(ext))) {
-    return "Unsupported file type. Please upload a PDF, image, or Word document.";
+    return "Unsupported file type. Please upload a PDF, image, Word document, TXT, RTF, or ODT file.";
   }
   if (!Number.isInteger(raw.pageCount) || raw.pageCount < 1) return "Invalid page count.";
   if (!Number.isInteger(raw.copies) || raw.copies < 1 || raw.copies > 50) return "Copies must be between 1 and 50.";
