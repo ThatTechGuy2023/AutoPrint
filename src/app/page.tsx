@@ -45,7 +45,7 @@ export default function HomePage() {
       <section className="container-page pt-10 pb-14 sm:pt-20 sm:pb-24">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
           <div className="animate-fade-up">
-            <div className="inline-flex items-center gap-2 rounded-full border border-white/70 bg-white/60 backdrop-blur px-3.5 py-1.5 text-xs font-medium text-brand mb-6 shadow-soft">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/70 dark:border-white/10 bg-white/60 dark:bg-white/5 dark:bg-white/10 backdrop-blur px-3.5 py-1.5 text-xs font-medium text-brand mb-6 shadow-soft dark:border-white/10">
               <Sparkles size={13} className="text-brand" />
               Campus self-service printing
             </div>
@@ -79,25 +79,25 @@ export default function HomePage() {
                   <p className="text-sm text-muted">Print job</p>
                   <p className="text-lg font-semibold text-ink truncate">Lecture-Notes.pdf</p>
                 </div>
-                <div className="h-12 w-12 rounded-2xl bg-brand-light border border-blue-100 flex items-center justify-center text-brand shrink-0">
+                <div className="h-12 w-12 rounded-2xl bg-brand-light border border-blue-100/80 dark:border-white/10 flex items-center justify-center text-brand shrink-0">
                   <Printer size={20} />
                 </div>
               </div>
               <div className="space-y-3 text-sm">
-                <div className="flex justify-between py-2 border-b border-slate-200/70">
+                <div className="flex justify-between py-2 border-b border-slate-200/70 dark:border-white/10">
                   <span className="text-muted">Pages</span><span className="font-medium text-ink">12 pages</span>
                 </div>
-                <div className="flex justify-between py-2 border-b border-slate-200/70">
+                <div className="flex justify-between py-2 border-b border-slate-200/70 dark:border-white/10">
                   <span className="text-muted">Copies</span><span className="font-medium text-ink">2 copies</span>
                 </div>
-                <div className="flex justify-between py-2 border-b border-slate-200/70 gap-4">
+                <div className="flex justify-between py-2 border-b border-slate-200/70 dark:border-white/10 gap-4">
                   <span className="text-muted">Mode</span><span className="font-medium text-ink text-right">A4 · B&W · Single-sided</span>
                 </div>
                 <div className="flex justify-between py-2">
                   <span className="text-muted">Total</span><span className="font-semibold text-ink">NGN {(24 * settings.pricePerPage).toLocaleString("en-NG")}</span>
                 </div>
               </div>
-              <div className="mt-6 rounded-2xl bg-white/70 border border-white/80 p-4 flex items-center justify-between gap-4 backdrop-blur">
+              <div className="mt-6 rounded-2xl bg-white/70 dark:bg-white/5 border border-white/80 dark:border-white/10 p-4 flex items-center justify-between gap-4 backdrop-blur">
                 <div>
                   <p className="text-xs text-muted uppercase tracking-wide">Collection code</p>
                   <p className="text-2xl font-semibold tracking-[0.2em] text-ink mt-1">482913</p>
@@ -126,8 +126,8 @@ export default function HomePage() {
               { icon: CreditCard, title: "2. Pay securely", desc: "Review your print settings and total cost. Complete the test payment to confirm your job." },
               { icon: KeyRound, title: "3. Collect using your OTP", desc: "Get a one-time code and enter it at the AutoPrint kiosk. Your document prints when you’re there." },
             ].map((s) => (
-              <div key={s.title} className="rounded-2xl border border-white/70 bg-white/60 p-5 sm:p-6 backdrop-blur">
-                <div className="h-11 w-11 rounded-xl bg-white border border-blue-100 flex items-center justify-center text-brand mb-4 shadow-soft">
+              <div key={s.title} className="rounded-2xl border border-white/70 dark:border-white/10 bg-white/60 dark:bg-white/5 p-5 sm:p-6 backdrop-blur">
+                <div className="h-11 w-11 rounded-xl bg-white border border-blue-100/80 dark:border-white/10 flex items-center justify-center text-brand mb-4 shadow-soft">
                   <s.icon size={20} />
                 </div>
                 <h3 className="text-base font-semibold text-ink mb-2">{s.title}</h3>
@@ -171,7 +171,7 @@ export default function HomePage() {
             <p className="text-sm font-semibold text-brand mb-2">FAQ</p>
             <h2 className="text-3xl font-semibold tracking-tight text-ink">Common questions.</h2>
           </div>
-          <div className="max-w-3xl divide-y divide-slate-200/70 rounded-2xl border border-white/70 bg-white/55 backdrop-blur">
+          <div className="max-w-3xl divide-y divide-slate-200/70 dark:divide-white/10 rounded-2xl border border-white/70 dark:border-white/10 bg-white/55 dark:bg-white/5 backdrop-blur">
             {faqs.map((f) => (
               <details key={f.q} className="group px-5 py-4">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-medium text-ink">

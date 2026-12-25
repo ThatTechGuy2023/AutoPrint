@@ -282,7 +282,7 @@ export default function UploadPage() {
                 onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
                 onDragLeave={() => setDragOver(false)}
                 onDrop={onDrop}
-                className={`card p-6 sm:p-10 border-2 border-dashed transition-colors ${dragOver ? "border-brand bg-blue-50/40" : "border-slate-200/80 hover:border-slate-300"}`}
+                className={`card p-6 sm:p-10 border-2 border-dashed transition-colors ${dragOver ? "border-brand bg-blue-500/10" : "border-slate-200/80 dark:border-white/15 hover:border-slate-300 dark:hover:border-white/25"}`}
               >
                 <div className="flex flex-col items-center text-center">
                   <div className="h-14 w-14 rounded-2xl bg-brand-light text-brand flex items-center justify-center mb-4 shadow-soft">
@@ -326,7 +326,7 @@ export default function UploadPage() {
                       )}
                     </div>
                   </div>
-                  <button onClick={reset} className="p-2 rounded-xl text-muted hover:text-ink hover:bg-white/70 shrink-0" aria-label="Remove file" disabled={uploading}>
+                  <button onClick={reset} className="p-2 rounded-xl text-muted hover:text-ink hover:bg-white/70 dark:hover:bg-white/10 shrink-0" aria-label="Remove file" disabled={uploading}>
                     <X size={18} />
                   </button>
                 </div>
@@ -394,19 +394,19 @@ export default function UploadPage() {
                     <h3 className="text-sm font-semibold text-ink">Document preview</h3>
                     <p className="text-xs text-muted mt-0.5">Confirm this is the right file before continuing.</p>
                   </div>
-                  {typeLabel && <span className="text-xs font-medium text-slate-600 bg-white/80 border border-white/80 px-2.5 py-1 rounded-full shrink-0">{typeLabel}</span>}
+                  {typeLabel && <span className="text-xs font-medium text-slate-600 dark:text-slate-300 bg-white/80 dark:bg-white/10 border border-white/80 dark:border-white/10 px-2.5 py-1 rounded-full shrink-0">{typeLabel}</span>}
                 </div>
                 <div className="bg-slate-100/70">
                   {isPdf(file) ? (
-                    <iframe src={previewUrl} title="PDF preview" className="w-full h-[360px] sm:h-[560px] bg-white" />
+                    <iframe src={previewUrl} title="PDF preview" className="w-full h-[360px] sm:h-[560px] bg-white/90 dark:bg-slate-900/40" />
                   ) : isImage(file) ? (
                     <div className="p-4 flex items-center justify-center min-h-[260px]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={previewUrl} alt="Upload preview" className="max-h-[520px] w-auto max-w-full rounded-xl object-contain bg-white" />
+                      <img src={previewUrl} alt="Upload preview" className="max-h-[520px] w-auto max-w-full rounded-xl object-contain bg-white/90 dark:bg-slate-900/30" />
                     </div>
                   ) : (
                     <div className="p-8 sm:p-10 text-center">
-                      <div className="mx-auto h-14 w-14 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-slate-500 mb-4">
+                      <div className="mx-auto h-14 w-14 rounded-2xl bg-white dark:bg-white/10 border border-slate-200 dark:border-white/10 flex items-center justify-center text-slate-500 dark:text-slate-300 mb-4">
                         <FileText size={24} />
                       </div>
                       <p className="text-sm font-medium text-ink break-words">{file.name}</p>
@@ -422,11 +422,11 @@ export default function UploadPage() {
             <div className="card p-5 sm:p-6 lg:sticky lg:top-24">
               <h3 className="font-semibold text-ink mb-4">Upload checklist</h3>
               <ul className="space-y-3 text-sm">
-                <li className="flex gap-3"><span className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center text-xs ${file ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"}`}>1</span><span className={file ? "text-ink" : "text-muted"}>Select a document</span></li>
-                <li className="flex gap-3"><span className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center text-xs ${pageCount ? "bg-green-100 text-green-700" : "bg-slate-100 text-slate-500"}`}>2</span><span className={pageCount ? "text-ink" : "text-muted"}>Confirm page count{pageCount ? ` (${pageCount} ${pageCount === 1 ? "page" : "pages"})` : ""}</span></li>
-                <li className="flex gap-3"><span className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center text-xs bg-slate-100 text-slate-500`}>3</span><span className="text-muted">Choose print settings &amp; pay</span></li>
+                <li className="flex gap-3"><span className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center text-xs ${file ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" : "bg-slate-500/10 text-slate-500 dark:text-slate-400"}`}>1</span><span className={file ? "text-ink" : "text-muted"}>Select a document</span></li>
+                <li className="flex gap-3"><span className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center text-xs ${pageCount ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400" : "bg-slate-500/10 text-slate-500 dark:text-slate-400"}`}>2</span><span className={pageCount ? "text-ink" : "text-muted"}>Confirm page count{pageCount ? ` (${pageCount} ${pageCount === 1 ? "page" : "pages"})` : ""}</span></li>
+                <li className="flex gap-3"><span className={`mt-0.5 h-5 w-5 rounded-full flex items-center justify-center text-xs bg-slate-500/10 text-slate-500 dark:text-slate-400`}>3</span><span className="text-muted">Choose print settings &amp; pay</span></li>
               </ul>
-              <div className="mt-6 pt-5 border-t border-slate-200/70 space-y-2 text-sm">
+              <div className="mt-6 pt-5 border-t border-slate-200/70 dark:border-white/10 space-y-2 text-sm">
                 <div className="flex justify-between gap-4"><span className="text-muted">Accepted formats</span><span className="text-ink font-medium text-right">PDF, images, Word, TXT/RTF/ODT</span></div>
                 <div className="flex justify-between gap-4"><span className="text-muted">Max file size</span><span className="text-ink font-medium">{settings.maximumFileSizeMb} MB</span></div>
                 <div className="flex justify-between gap-4"><span className="text-muted">Price per page</span><span className="text-ink font-medium">{formatNaira(settings.pricePerPage)}/page</span></div>

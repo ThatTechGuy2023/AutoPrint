@@ -137,17 +137,17 @@ export default function WalletPanel() {
   const availableNgn = data ? data.wallet.availableKobo / 100 : 0;
 
   return (
-    <div className="card p-5 sm:p-6 mb-8">
+    <section id="wallet" className="card p-5 sm:p-6 mb-8 scroll-mt-24">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="h-11 w-11 rounded-xl bg-violet-50 text-brand flex items-center justify-center">
+          <div className="h-12 w-12 rounded-2xl bg-blue-500/10 text-brand flex items-center justify-center ring-1 ring-white/40 dark:ring-white/10">
             <Wallet size={20} />
           </div>
           <div>
-            <p className="text-xs font-medium uppercase tracking-wide text-muted">AutoPrint Wallet</p>
-            <p className="text-2xl font-semibold tracking-tight text-ink">{formatNaira(availableNgn)}</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted">AutoPrint Wallet</p>
+            <p className="mt-0.5 text-2xl font-semibold tracking-tight text-ink">{formatNaira(availableNgn)}</p>
             {data && data.wallet.reservedKobo > 0 && (
-              <p className="text-xs text-muted">{formatNaira(data.wallet.reservedKobo / 100)} reserved for active prints</p>
+              <p className="text-xs text-muted mt-0.5">{formatNaira(data.wallet.reservedKobo / 100)} reserved for active prints</p>
             )}
           </div>
         </div>
@@ -160,33 +160,35 @@ export default function WalletPanel() {
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             aria-label="Top-up amount in Naira"
-            className="w-32 rounded-xl border border-border bg-white px-3 py-2.5 text-sm text-ink"
+            className="input w-32 !py-2.5"
           />
-          <button onClick={() => void fund()} disabled={busy} className="btn-primary inline-flex items-center gap-1.5">
+          <button onClick={() => void fund()} disabled={busy} className="btn-primary inline-flex items-center gap-1.5 whitespace-nowrap">
             {busy ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />} Fund wallet
           </button>
         </div>
       </div>
 
-      {error && <p className="mt-3 text-sm text-red-700">{error}</p>}
+      {error && <p className="mt-3 text-sm text-rose-600 dark:text-rose-400">{error}</p>}
       {notice && <p className="mt-3 text-sm text-brand">{notice}</p>}
 
       {data && data.transactions.length > 0 && (
-        <div className="mt-5 border-t border-border pt-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-muted mb-2">Recent activity</p>
-          <div className="divide-y divide-slate-100">
+        <div className="mt-5 border-t border-slate-200/70 dark:border-white/10 pt-4">
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted mb-2">Recent activity</p>
+          <div className="divide-y divide-slate-200/60 dark:divide-white/10">
             {data.transactions.slice(0, 5).map((tx) => {
               const credit = tx.type === "deposit" || tx.type === "refund";
               const Icon = credit ? ArrowDownLeft : tx.status === "reversed" ? RotateCcw : ArrowUpRight;
               return (
-                <div key={tx.id} className="flex items-center justify-between py-2 text-sm">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Icon size={15} className={credit ? "text-green-600" : "text-muted"} />
+                <div key={tx.id} className="flex items-center justify-between py-2.5 text-sm gap-3">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${credit ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400" : "bg-slate-500/10 text-muted"}`}>
+                      <Icon size={14} />
+                    </span>
                     <span className="text-ink truncate">{txLabel(tx)}</span>
-                    <span className="text-xs text-muted">{new Date(tx.createdAt).toLocaleDateString()}</span>
+                    <span className="text-xs text-muted shrink-0">{new Date(tx.createdAt).toLocaleDateString()}</span>
                   </div>
-                  <span className={`font-medium whitespace-nowrap ${credit ? "text-green-700" : tx.status === "reversed" ? "text-muted line-through" : "text-ink"}`}>
-                    {credit ? "+" : "−"}{formatNaira(tx.amountKobo / 100)}
+                  <span className={`font-medium whitespace-nowrap ${credit ? "text-emerald-600 dark:text-emerald-400" : tx.status === "reversed" ? "text-muted line-through" : "text-ink"}`}>
+                    {credit ? "+" : "-"}{formatNaira(tx.amountKobo / 100)}
                   </span>
                 </div>
               );
@@ -194,6 +196,6 @@ export default function WalletPanel() {
           </div>
         </div>
       )}
-    </div>
+    </section>
   );
 }

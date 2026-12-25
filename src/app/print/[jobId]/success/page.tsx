@@ -90,7 +90,7 @@ export default function SuccessPage() {
             </div>
 
             {job && (
-              <div className="mt-8 border-t border-slate-200/70 pt-6">
+              <div className="mt-8 border-t border-slate-200/70 dark:border-white/10 pt-6">
                 <h2 className="text-sm font-semibold text-ink mb-4">Job details</h2>
                 <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
                   <div className="flex justify-between gap-4"><span className="text-muted shrink-0">Job reference</span><span className="text-ink font-medium text-right break-all">{job.jobId}</span></div>
@@ -136,7 +136,7 @@ export default function SuccessPage() {
             </div>
           )}
 
-          <div className="mt-8 rounded-3xl bg-white/60 border border-white/80 p-6 sm:p-8 text-center backdrop-blur">
+          <div className="mt-8 rounded-3xl bg-white/60 dark:bg-white/5 border border-white/80 dark:border-white/10 p-6 sm:p-8 text-center backdrop-blur">
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted mb-3">Your collection OTP</p>
             {otp ? (
               <>
@@ -165,7 +165,7 @@ export default function SuccessPage() {
           {error && <div className="mt-6 rounded-2xl bg-red-50 border border-red-100 px-4 py-3 text-sm text-red-700">{error}</div>}
 
           {job && (
-            <div className="mt-8 border-t border-slate-200/70 pt-6">
+            <div className="mt-8 border-t border-slate-200/70 dark:border-white/10 pt-6">
               <h2 className="text-sm font-semibold text-ink mb-4">Job details</h2>
               <div className="grid sm:grid-cols-2 gap-x-6 gap-y-3 text-sm">
                 <div className="flex justify-between gap-4"><span className="text-muted shrink-0">Job reference</span><span className="text-ink font-medium text-right break-all">{job.jobId}</span></div>
@@ -178,9 +178,9 @@ export default function SuccessPage() {
             </div>
           )}
 
-          <div className="mt-8 rounded-2xl bg-blue-50/70 border border-blue-100 p-5">
+          <div className="mt-8 rounded-2xl bg-blue-50/70 border border-blue-100/80 dark:border-white/10 p-5">
             <div className="flex gap-3">
-              <div className="h-10 w-10 rounded-xl bg-white border border-blue-100 text-brand flex items-center justify-center shrink-0">
+              <div className="h-10 w-10 rounded-xl bg-white/80 dark:bg-white/10 border border-blue-100/80 dark:border-white/10 text-brand flex items-center justify-center shrink-0">
                 <Printer size={18} />
               </div>
               <div>

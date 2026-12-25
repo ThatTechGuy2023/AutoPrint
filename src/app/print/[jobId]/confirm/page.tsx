@@ -183,7 +183,7 @@ export default function ConfirmPaymentPage() {
           <div className="lg:col-span-2 min-w-0">
             <div className="card p-5 sm:p-6 lg:sticky lg:top-24">
               <div className="flex items-center gap-3 mb-4">
-                <div className="h-11 w-11 rounded-2xl bg-blue-50 border border-blue-100 text-brand flex items-center justify-center shrink-0">
+                <div className="h-11 w-11 rounded-2xl bg-blue-50 border border-blue-100/80 dark:border-white/10 text-brand flex items-center justify-center shrink-0">
                   <CreditCard size={20} />
                 </div>
                 <div>

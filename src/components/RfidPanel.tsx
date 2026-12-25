@@ -146,7 +146,7 @@ export default function RfidPanel() {
   const activeCard = cards.find((c) => c.status === "active");
 
   return (
-    <section className="card p-5 sm:p-6 mb-6">
+    <section id="rfid" className="card p-5 sm:p-6 mb-6 scroll-mt-24">
       <div className="flex items-center gap-3 mb-4">
         <div className="h-10 w-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
           <CreditCard size={18} />

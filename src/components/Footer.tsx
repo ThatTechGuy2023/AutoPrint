@@ -10,11 +10,11 @@ export function Footer() {
   const settings = getPublicSettings();
   if (pathname.startsWith("/kiosk")) return null;
   return (
-    <footer className="border-t border-white/50 bg-white/35 backdrop-blur-2xl pb-24 md:pb-0">
+    <footer className="border-t border-white/50 dark:border-white/10 bg-white/35 dark:bg-slate-950/30 backdrop-blur-2xl pb-24 md:pb-0">
       <div className="container-page py-10 grid gap-8 md:grid-cols-3">
         <div>
           <div className="flex items-center gap-2.5 mb-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white shadow-soft">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-b from-blue-400 to-blue-600 text-white shadow-soft ring-1 ring-white/30">
               <Printer size={16} />
             </div>
             <span className="font-semibold text-ink">{APP_NAME}</span>

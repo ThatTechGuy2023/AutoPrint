@@ -5,28 +5,33 @@ module.exports = {
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
   ],
+  darkMode: "media",
   theme: {
     extend: {
       colors: {
         brand: {
-          DEFAULT: "#2563EB",
-          dark: "#1D4ED8",
-          light: "#EFF6FF",
+          DEFAULT: "#3b82f6",
+          dark: "#2563eb",
+          light: "#eff6ff",
         },
-        ink: "#111827",
-        muted: "#64748B",
-        surface: "#FFFFFF",
-        border: "#E2E8F0",
-        bg: "#F8FAFC",
+        ink: "var(--ink)",
+        muted: "var(--muted)",
+        surface: "var(--surface-strong)",
+        border: "var(--border-subtle)",
+        bg: "var(--bg)",
         success: "#16A34A",
         danger: "#DC2626",
       },
       boxShadow: {
-        card: "0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px rgba(15, 23, 42, 0.04)",
-        soft: "0 1px 3px rgba(15, 23, 42, 0.06)",
+        card: "0 10px 30px rgba(15, 23, 42, 0.06)",
+        soft: "0 1px 3px rgba(15, 23, 42, 0.08)",
+        glass: "0 8px 32px rgba(15,23,42,0.10), 0 1px 0 rgba(255,255,255,0.5) inset",
       },
       fontFamily: {
         sans: ["var(--font-inter)", "ui-sans-serif", "system-ui", "sans-serif"],
+      },
+      borderRadius: {
+        "3xl": "1.5rem",
       },
     },
   },

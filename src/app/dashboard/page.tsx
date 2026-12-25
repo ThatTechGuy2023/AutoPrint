@@ -14,21 +14,21 @@ import type { PublicJob, JobStatus } from "@/lib/types";
 function statusMeta(status: JobStatus) {
   switch (status) {
     case "awaiting_payment":
-      return { label: "Awaiting payment", className: "bg-amber-50 text-amber-800 border-amber-200", icon: Hourglass };
+      return { label: "Awaiting payment", className: "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/20", icon: Hourglass };
     case "paid":
-      return { label: "Paid", className: "bg-blue-50 text-blue-700 border-blue-200", icon: CheckCircle2 };
+      return { label: "Paid", className: "bg-blue-500/10 text-blue-700 dark:text-blue-300 border-blue-500/20", icon: CheckCircle2 };
     case "queued":
-      return { label: "Queued", className: "bg-indigo-50 text-indigo-700 border-indigo-200", icon: Clock };
+      return { label: "Queued", className: "bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/20", icon: Clock };
     case "printing":
-      return { label: "Printing", className: "bg-violet-50 text-violet-700 border-violet-200", icon: Printer };
+      return { label: "Printing", className: "bg-violet-500/10 text-violet-700 dark:text-violet-300 border-violet-500/20", icon: Printer };
     case "completed":
-      return { label: "Completed", className: "bg-green-50 text-green-700 border-green-200", icon: CheckCircle2 };
+      return { label: "Completed", className: "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/20", icon: CheckCircle2 };
     case "failed":
-      return { label: "Failed", className: "bg-red-50 text-red-700 border-red-200", icon: XCircle };
+      return { label: "Failed", className: "bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/20", icon: XCircle };
     case "expired":
-      return { label: "Expired", className: "bg-slate-100 text-slate-600 border-slate-200", icon: AlertCircle };
+      return { label: "Expired", className: "bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-400/20", icon: AlertCircle };
     default:
-      return { label: status, className: "bg-slate-100 text-slate-600 border-slate-200", icon: Clock };
+      return { label: status, className: "bg-slate-500/10 text-slate-600 dark:text-slate-300 border-slate-400/20", icon: Clock };
   }
 }
 
@@ -116,7 +116,7 @@ export default function DashboardPage() {
             <div className="hidden md:block card overflow-hidden">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-slate-50/70 text-left text-muted">
+                  <tr className="border-b border-slate-200/70 dark:border-white/10 bg-white/40 dark:bg-white/5 text-left text-muted">
                     <th className="px-5 py-3 font-medium">Job</th>
                     <th className="px-5 py-3 font-medium">Document</th>
                     <th className="px-5 py-3 font-medium">Date</th>
@@ -125,12 +125,12 @@ export default function DashboardPage() {
                     <th className="px-5 py-3 font-medium"></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-200/60 dark:divide-white/10">
                   {jobs.map((job) => {
                     const s = statusMeta(job.jobStatus);
                     const Icon = s.icon;
                     return (
-                      <tr key={job.jobId} className="hover:bg-slate-50/50">
+                      <tr key={job.jobId} className="hover:bg-white/50 dark:hover:bg-white/5 transition-colors">
                         <td className="px-5 py-4 font-medium text-ink whitespace-nowrap">{job.jobId}</td>
                         <td className="px-5 py-4 text-muted max-w-[240px] truncate" title={job.documentName}>{job.documentName}</td>
                         <td className="px-5 py-4 text-muted whitespace-nowrap">{new Date(job.createdAt).toLocaleDateString(undefined, { dateStyle: "medium" })}</td>
@@ -154,7 +154,7 @@ export default function DashboardPage() {
                                 type="button"
                                 onClick={() => cancelWalletJob(job.jobId)}
                                 disabled={cancellingId === job.jobId}
-                                className="text-red-600 hover:underline font-medium disabled:opacity-50"
+                                className="text-rose-600 dark:text-rose-400 hover:underline font-medium disabled:opacity-50"
                               >
                                 {cancellingId === job.jobId ? "Cancelling..." : "Cancel"}
                               </button>

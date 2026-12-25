@@ -131,12 +131,12 @@ export default function PrintSettingsPage() {
             <div className="card p-5 sm:p-6">
               <h2 className="font-semibold text-ink mb-1">Document</h2>
               <p className="text-sm text-muted mb-5">The file you uploaded.</p>
-              <div className="rounded-2xl bg-white/60 border border-white/80 px-4 py-3 flex items-center justify-between gap-4">
+              <div className="rounded-2xl bg-white/60 dark:bg-white/5 border border-white/80 dark:border-white/10 px-4 py-3 flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <p className="text-sm font-medium text-ink truncate">{job.documentName}</p>
                   <p className="text-xs text-muted mt-0.5">{job.pageCount} {job.pageCount === 1 ? "page" : "pages"}</p>
                 </div>
-                <span className="text-xs font-medium text-slate-600 bg-white/80 border border-white/80 px-2.5 py-1 rounded-full shrink-0">{(job.documentName.split('.').pop() || 'FILE').toUpperCase()}</span>
+                <span className="text-xs font-medium text-slate-600 dark:text-slate-300 bg-white/80 dark:bg-white/10 border border-white/80 dark:border-white/10 px-2.5 py-1 rounded-full shrink-0">{(job.documentName.split('.').pop() || 'FILE').toUpperCase()}</span>
               </div>
             </div>
 
@@ -147,7 +147,7 @@ export default function PrintSettingsPage() {
                 <div>
                   <label className="label">Number of copies</label>
                   <div className="flex flex-wrap items-center gap-3">
-                    <button type="button" onClick={() => setCopies((c) => Math.max(1, c - 1))} className="h-11 w-11 rounded-xl border border-white/80 bg-white/70 hover:bg-white flex items-center justify-center text-ink shrink-0">
+                    <button type="button" onClick={() => setCopies((c) => Math.max(1, c - 1))} className="h-11 w-11 rounded-xl border border-white/80 dark:border-white/10 bg-white/70 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 flex items-center justify-center text-ink shrink-0">
                       <Minus size={16} />
                     </button>
                     <input
@@ -158,7 +158,7 @@ export default function PrintSettingsPage() {
                       onChange={(e) => setCopies(Math.min(50, Math.max(1, Number(e.target.value) || 1)))}
                       className="input w-24 text-center"
                     />
-                    <button type="button" onClick={() => setCopies((c) => Math.min(50, c + 1))} className="h-11 w-11 rounded-xl border border-white/80 bg-white/70 hover:bg-white flex items-center justify-center text-ink shrink-0">
+                    <button type="button" onClick={() => setCopies((c) => Math.min(50, c + 1))} className="h-11 w-11 rounded-xl border border-white/80 dark:border-white/10 bg-white/70 dark:bg-white/10 hover:bg-white dark:hover:bg-white/15 flex items-center justify-center text-ink shrink-0">
                       <Plus size={16} />
                     </button>
                     <span className="text-sm text-muted">Max 50</span>
